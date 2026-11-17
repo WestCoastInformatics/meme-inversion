@@ -98,6 +98,8 @@ def check(stdlib_only=False):
         good((run/'result.json').read_bytes()==original and before=={str(p):p.read_bytes() for p in target.rglob('*') if p.is_file()},'comparison/review/closure preserve the exact parent record and candidate bytes')
         reject(lambda:close(args,review),'a closure identity cannot overwrite completed evidence')
         reject(lambda:retention.plan(lock['run_id']),'shadow archive cleanup requires an explicit pinned closure')
+        with patch.object(retire,'ROOT',root):
+            reject(lambda:retire.plan(lock['run_id']),'a completed shadow run cannot bypass closure through storage-only retirement')
         reject(lambda:retention.plan(lock['run_id'],closure=final['closure_path']),'half a closure pin is rejected')
         reject(lambda:retention.plan(lock['run_id'],closure=final['closure_path'],closure_sha256='0'*64),'wrong external closure checksum cannot authorize cleanup')
         reject(lambda:retention.plan(lock['run_id'],verification='unrelated',verification_sha256='0'*64,
@@ -195,6 +197,7 @@ def check(stdlib_only=False):
         state=fixtures.manifests.load(run/'status.json');state['status']='failed';(run/'status.json').write_text(json.dumps(state))
         (run/'result.json').unlink()  # A failed native process may never publish a result.
         reject(lambda:close(args,identity='failed-parent-close'),'a failed native shadow operation cannot become accepted through closure')
+        reject(lambda:retention.plan(lock['run_id']),'failed-shadow storage retirement cannot authorize lossless compaction without a reference')
         with patch.object(retire,'ROOT',root):
             plan=retire.plan(lock['run_id'])
             report=fixtures.storage._load(Path(plan['plan_path']))
