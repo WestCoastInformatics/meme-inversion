@@ -10,6 +10,8 @@ The same CLI offers [release-manifest preflight](release-manifests.md) through `
 
 The native path now also supports [`purpose: shadow`](qa-and-shadow-execution.md), using the same common configuration without a current official reference. Clean validation remains comparison-pending; `compare-shadow` attaches the later official output in a separate verified receipt. Historical NCIt's exact user-reviewed adjustment also passed separate temporary-view QA acceptance, with its raw result unchanged. These are dev capabilities; real predictive runs and staff adoption remain to be demonstrated.
 
+The November 17 increment connects `review-native --comparison` and `close-shadow` to explicit retention planning. Exact comparisons can close directly; reviewed MTH corrections or exact NCIt QA decisions produce separate accepted reviews. Closure records the final dev-test verdict and all output/evidence identities while preserving the raw parent. It deletes nothing. Use the closure ID with common status/collection; cleanup still requires its own externally pinned plan and protects current files and actual dependencies. See the [workflow](qa-and-shadow-execution.md#close-the-test-and-plan-cleanup).
+
 ## One request and configuration
 
 The operator supplies seven fields from [request.schema.json](request.schema.json):

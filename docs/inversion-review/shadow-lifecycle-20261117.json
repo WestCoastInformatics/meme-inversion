@@ -1,0 +1,181 @@
+{
+  "schema_version": 1,
+  "artifact_type": "ncimeta-shadow-lifecycle-verification",
+  "recorded_at": "2026-11-17T23:20:11.561773+00:00",
+  "implementation_ref": "17cced3e8b36d37dd02d8dde3ac9c4b319511b5a",
+  "dev_fixture_ref": "8e87d067fa80ae6afeff0f548b683c705bb511e0",
+  "native_engine_unchanged": "2e77f7b9fce17e71ead1ec719e36428684e34922",
+  "commands": [
+    "review-native --comparison",
+    "close-shadow",
+    "retention-plan --closure --closure-sha256",
+    "retention-retire-plan --closure --closure-sha256"
+  ],
+  "scope": "Connect immutable shadow comparison to bounded source review, compact closure and explicit obsolete-test cleanup. No full native inversion, real-data deletion, source algorithm change, package installation, runtime activation, insertion, archive upload or production change.",
+  "local_checks": {
+    "shadow_lifecycle": 46,
+    "shadow_source_reviews": 22,
+    "existing_shadow_execution": 29,
+    "historical_common_interface": 95,
+    "release_manifest": 94,
+    "retention": 79,
+    "obsolete_bulk_retirement": 38,
+    "native_execution": 73,
+    "nci_qa_helper": 46,
+    "nci_qa_acceptance": 25,
+    "native_acceptance": 19,
+    "mth_explanation": 15,
+    "mth_diagnostic": 39
+  },
+  "local_check_total": 620,
+  "fixture_scopes": {
+    "lifecycle": "Complete tiny filesystem lifecycle with native conversion mocked. Uses real frozen-plan reconstruction, comparison/reference verification, review/closure records and actual unlinks only inside disposable trees.",
+    "source_reviews": "Real complete tiny NCIt QA and 23-file MTH correction proofs; includes source review to closure to actual confined obsolete-bulk retirement. Reduced proof fixtures mock host/runtime/admission checks; the separate common lifecycle exercises full frozen inputs/code.",
+    "dev_mode": "Full schema admission is exercised in the pinned local environment. Dev lifecycle fixtures use the same standard-library plan reconstructor as the worker, with no dependency installation."
+  },
+  "dev_verification": {
+    "status": "PASS_CONFINED_SHADOW_LIFECYCLE",
+    "apparatus_ref": "8e87d06",
+    "code_archive_sha256": "13b87c4cd31da2799ed24999da310b46e0597839abc12a7b8fbe876f7424f781",
+    "host": "ncias-d3777-c.nci.nih-gov",
+    "account": "tomcata",
+    "python": "3.9.25",
+    "scope": "Temporary synthetic fixtures only. Native conversion is mocked in the common lifecycle; NCIt/MTH source review proofs operate on complete tiny native fixtures. No real source tree, official archive or production data is changed.",
+    "fixture_plan_mode": "worker standard-library reconstructor; full schema admission checked separately on local pinned Python",
+    "checks": [
+      {
+        "name": "check_shadow_lifecycle.py",
+        "exit_status": 0,
+        "output_sha256": "552dd6e66df7ee327ec71fb13f108c028d18357a6e39269c1ea9b650b388d06f",
+        "passed": 46
+      },
+      {
+        "name": "check_shadow_reviews.py",
+        "exit_status": 0,
+        "output_sha256": "b68f4aa2ad69850f0cc589e625b681e86dea760409b4c10b84a998a2f3306d47",
+        "passed": 22
+      },
+      {
+        "name": "check_shadow_execution.py",
+        "exit_status": 0,
+        "output_sha256": "df6d953666bdf0ef8ca4c3d8c8671640d3f8831bbc63c440a2e3c7e8972544ab",
+        "passed": 29
+      },
+      {
+        "name": "check_replay_retention.py",
+        "exit_status": 0,
+        "output_sha256": "ec11b7853a713c2bef3b3ec6b4b5ff7934a5ac0432cb8df3c1cd711bd01a2a84",
+        "summary": "77 retention policy checks passed"
+      },
+      {
+        "name": "check_retire_replay_bulk.py",
+        "exit_status": 0,
+        "output_sha256": "604a63fa7bee7a81b34262bfda76739a7a1e62e59a7c01ffcc9fce612e1128f6",
+        "summary": "38 confined retirement checks passed; no server or S3 access"
+      }
+    ],
+    "temporary_code_and_data_removed": true
+  },
+  "dev_check_total": 212,
+  "initial_dev_attempt": {
+    "status": "FIXTURE_DEPENDENCY_FAILURE",
+    "source_review_and_retention_checks_passed": true,
+    "cause": "Fixture request construction imported Draft202012Validator from the old system jsonschema. Operational worker reconstruction has no such dependency.",
+    "resolution": "Explicit --stdlib-only fixture mode selects the existing worker reconstructor. Local full-schema mode retained. Final recovery/boundary rerun passes all five dev suites.",
+    "temporary_code_and_data_removed": true,
+    "record_file_sha256": "cd0695953d56efce136acd9dc7247a8176ba35678606905cc5ee26ff3ad306e9"
+  },
+  "frozen_transport_verification": {
+    "scope": "Committed common CLI declaration admission and isolated frozen imports only; no physical dev validation, preparation, native job or new-release acceptance.",
+    "apparatus_ref": "8e87d067fa80ae6afeff0f548b683c705bb511e0",
+    "shadow_locks": [
+      {
+        "source": "NCI",
+        "version": "NCI_2026_08E",
+        "lock_sha256": "8fef644293e1ae546535a724bb6e238464501841873453d3ff5482ed257b77aa",
+        "modules": 43,
+        "stdlib_only_imports_passed": true,
+        "python39_syntax_passed": true,
+        "oracle_present": false,
+        "native_output_count": 5,
+        "late_comparison_modules": 42,
+        "late_comparison_capsule_sha256": "6d66674b766c0129fafa4a5b62c4c2a5cf42566e5c23f50091867c42edda1589"
+      },
+      {
+        "source": "SNOMEDCT_US",
+        "version": "SNOMEDCT_US_2026_03_01",
+        "lock_sha256": "0e133ec203c8b2ee7ea3ba2988efa7351d9d39897af41d5a3064c2e2c0526513",
+        "modules": 44,
+        "stdlib_only_imports_passed": true,
+        "python39_syntax_passed": true,
+        "oracle_present": false,
+        "native_output_count": 5,
+        "late_comparison_modules": 42,
+        "late_comparison_capsule_sha256": "96813ffda60e5c4efe6868fb9c02aa5b5098131f6c141ca5ef4712663a455d02"
+      },
+      {
+        "source": "MTH",
+        "version": "MTH_2024AA",
+        "lock_sha256": "078fc4bc45f2caa8c474ee2f0212454c8c1efb9cb48971e0f1bc6a2e503f48f7",
+        "modules": 42,
+        "stdlib_only_imports_passed": true,
+        "python39_syntax_passed": true,
+        "oracle_present": false,
+        "native_output_count": 23,
+        "late_comparison_modules": 42,
+        "late_comparison_capsule_sha256": "d292a2386615fd67e9cafb406b40729e32af35e289ec308fa3fe53a5e3fe5846"
+      }
+    ],
+    "closure_capsule": {
+      "modules": 43,
+      "scope": "Packaging/import-only probe; comparison is a placeholder and no closure is executed."
+    },
+    "retention_plan": {
+      "modules": 26
+    },
+    "retention_retire-plan": {
+      "modules": 27
+    },
+    "qa_capsule": {
+      "modules": 42,
+      "capsule_sha256": "27311bbbc7ad52cd47430fcc3e2f00b784588d7495156116735e0715909e3502",
+      "stdlib_only_imports_passed": true,
+      "python39_syntax_passed": true,
+      "reviewed_decision_bound": true
+    },
+    "temporary_capsules_removed": true
+  },
+  "guards_verified": [
+    "Original shadow lock/result remain unchanged; later comparison binds canonical result plus actual parent file SHA.",
+    "Later references bind exact current source/version, all roles, pre-insertion archive members or explicitly reviewed cache-file provenance.",
+    "Wrong source/stage, unproved attributes.orig, candidate/oracle aliases and complete archive tampering rejected.",
+    "MTH native-derived review and exact NCIt QA proof retain bounded difference families; no blanket acceptance waiver.",
+    "Full exact reviewed NCIt decision ledger is durably embedded and SHA-bound in its acceptance record.",
+    "Closure requires actual completed server child records and rechecks reference/output/input/code/runtime evidence.",
+    "Exact byte closure pin survives reread/atomic replacement checks; output/record fences include ctime against restored-mtime edits.",
+    "Holds, changed candidate/evidence, incoming frozen input URIs, incomplete children and unresolved differences block cleanup.",
+    "Cleanup targets only separately planned .before trees; current candidate and actual prior inputs remain protected.",
+    "Explicit retirement needs no replacement archive; lossless compaction still requires its unique pinned official archive.",
+    "A terminal failed shadow can explicitly retire obsolete rollback bulk as storage-only without inventing a result, closure or lossless archive proof; a completed shadow still needs its closure."
+  ],
+  "retention": "Compact final identities/verdicts and exact reviewed QA ledger are durable. Successful verbose/test remnants retain existing 30-day operator policy; no automatic purge service installed. Closing itself deletes nothing.",
+  "remaining": [
+    "Genuine upcoming-release shadow/predictive cycles with complete source-specific input/state/decision evidence and later staff comparison.",
+    "Persistent QA application/output publication remains separate from temporary NCIt QA-view acceptance.",
+    "Operational preparation/state capture, QA/MRDOC, production allocation, test insertion and controlled staff adoption.",
+    "MDR/RADLEX native manifest adapters; their historical common requests remain supported."
+  ],
+  "recovery_ref": "46be4f7c0a1d67cdbe10c8369cc14b0ea71025ab",
+  "independent_review": {
+    "status": "NO_REMAINING_BLOCKER",
+    "source_agent": "nci_preparation",
+    "edits_by_reviewer": false,
+    "findings_fixed": [
+      "ctime-inclusive read-only fences, preserving legacy retention capture semantics",
+      "Strict archive stage-member selection and reviewed direct-cache provenance",
+      "External closure byte pin matched across independent reread",
+      "Complete exact QA decision ledger embedded and bound in durable review"
+    ],
+    "recovery_review": "Explicit failed-shadow exception confined to terminal failed native operations and non-lossless obsolete-bulk retirement; no acceptance or current-candidate deletion."
+  }
+}

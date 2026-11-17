@@ -15,6 +15,16 @@ The default is short-lived test working data and compact milestone evidence. An 
 
 The current tooling provides bulk retirement and the original lossless compaction commands below. A scheduled expiry service has not been installed; the 30-day cleanup is an operator/work-cycle requirement. Do not claim that a timer has already purged logs, existing capsules, old exceptional archives or other source folders. This increment authorizes only the three identified obsolete MTH copies; it does not widen the deletion scope to unrelated data.
 
+## Shadow comparison and closure handoff
+
+The [connected shadow workflow](qa-and-shadow-execution.md#close-the-test-and-plan-cleanup) adds `close-shadow` after verified later comparison and any required source review. The compact closure binds the unchanged parent, actual completed comparison/review records, exact output hashes and official reference. It records the accepted test stage, including NCIt's temporary QA-view scope, and grants no production/insertion eligibility. Closing performs no deletion.
+
+For a completed shadow run, `retention-plan` and `retention-retire-plan` require `--closure SERVER_CLOSURE_PATH --closure-sha256 EXACT_FILE_SHA256`. Planning and application recheck the byte pin, completed child identities, original pending result and all current outputs. Lossless compaction additionally requires the unique pinned standard official tar archive. Deliberate obsolete-bulk retirement needs no new archive when the reviewed comparison uses direct cached files. Both keep the existing `.before-<run-id>` boundary, external plan pin, hold and incoming-dependency protections. A frozen file URI in another common lock protects the tree from either cleanup mode.
+
+A failed parent shadow operation may explicitly retire obsolete rollback bulk without a closure/reference under `STORAGE_ONLY_NO_RUN_ACCEPTANCE`. This route still requires terminal failed status, intact preservation evidence and a pinned retirement plan. It creates no result or accepted verdict and cannot authorize lossless compaction. The exception permits retry when a failed published candidate would otherwise leave the single rollback slot occupied; it does not bypass review for a completed differing result.
+
+The November 17 verification performs unlinks only in disposable fixture trees on local/dev filesystems. It applies no new cleanup plan to real retained inversions. The earlier actual cleanup/retirement records below retain their original scope and dates.
+
 ## Original lossless compaction mode
 
 Policy `dev-replay-retention-v1` remains available when exact restoration of a retained tree is actually needed. Its conservative preservation rules below describe that mode, rather than a requirement to retain every successful test indefinitely.
