@@ -190,6 +190,19 @@ def check(stdlib_only=False):
             reject(lambda:records.closure_context(root,lock,final_path,final['closure_file_sha256']),
                    'complete cleanup inventory rejects a previously hashed output edited with restored mtime')
         classes.write_bytes(raw)
+    with fixture(stdlib_only) as args:
+        lock,root,run,target,result,comparison=args
+        state=fixtures.manifests.load(run/'status.json');state['status']='failed';(run/'status.json').write_text(json.dumps(state))
+        (run/'result.json').unlink()  # A failed native process may never publish a result.
+        reject(lambda:close(args,identity='failed-parent-close'),'a failed native shadow operation cannot become accepted through closure')
+        with patch.object(retire,'ROOT',root):
+            plan=retire.plan(lock['run_id'])
+            report=fixtures.storage._load(Path(plan['plan_path']))
+            good(report['verification_scope']=='STORAGE_ONLY_NO_RUN_ACCEPTANCE' and report['closure'] is None,
+                 'explicit failed-shadow retirement has no successful-result or comparison claim')
+            done=retire.apply(plan['plan_path'],plan['plan_sha256'])
+            good(done['status']=='RETIRED_TEST_BULK' and fixtures.manifests.load(run/'status.json')['status']=='failed' and not (run/'result.json').exists(),
+                 'obsolete rollback bulk can be retired after shadow failure without inventing a result or preventing retry forever')
     print(json.dumps({'passed':len(checks),'checks':checks},indent=2))
 
 

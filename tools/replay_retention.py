@@ -216,21 +216,25 @@ def _preservation_context(run_id, closure=None, closure_sha256=None, require_arc
     archive_path = ROOT / 'sources' / (version + '.tgz')
     closure_pins=[]
     if (closure is None)!=(closure_sha256 is None):raise ValueError('Closure path and SHA-256 must be supplied together')
+    failed_shadow_retirement=(native and lock['manifest']['purpose']=='shadow' and state.get('status')=='failed' and
+                              not require_archive and closure is None)
     if native:
         from urllib.parse import urlsplit, unquote
         if lock['manifest']['purpose']=='shadow':
-            from shadow_records import closure_context
-            reference,closure_pins=closure_context(ROOT,lock,closure,closure_sha256)
+            if failed_shadow_retirement:reference=None  # Explicit obsolete-bulk disposal, never acceptance or lossless recovery.
+            else:
+                from shadow_records import closure_context
+                reference,closure_pins=closure_context(ROOT,lock,closure,closure_sha256)
         else:
             if closure is not None:raise ValueError('A historical replay cannot use shadow closure evidence')
             reference = lock['manifest']['artifacts'][lock['configuration']['replay']['reference_ref']]
-        values = {(unquote(urlsplit(item['uri']).path), item['archive_sha256']) for item in reference['files']
+        values = {(unquote(urlsplit(item['uri']).path), item['archive_sha256']) for item in (reference['files'] if reference else [])
                   if item.get('archive_format') == 'tar.gz' and urlsplit(item['uri']).scheme == 'file'}
         archives = [{'archive_path': path, 'archive_sha256': checksum} for path, checksum in values if path == str(archive_path)]
     else:
         if closure is not None:raise ValueError('A historical replay cannot use shadow closure evidence')
         archives = [item for item in lock['case']['acquisition']['archives'] if item['archive_path'] == str(archive_path)]
-    if len(archives) != 1 and (require_archive or not closure_pins):
+    if len(archives) != 1 and not failed_shadow_retirement and (require_archive or not closure_pins):
         raise ValueError('No unique pinned current-version official archive')
     for active in (source / 'replay-active-run.json', source / 'etc/replay-active-run.json'):
         if active.exists() and storage._load(active).get('status') not in ('complete', 'failed'):

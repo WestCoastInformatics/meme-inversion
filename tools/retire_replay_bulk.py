@@ -66,6 +66,7 @@ def plan(run_id,closure=None,closure_sha256=None):
                   'source': str(source), 'manifest': manifest, 'source_capture': capture,
                   'remove': remove, 'evidence': pins, 'minimum_bulk_bytes': MINIMUM_BYTES,
                   'closure':None if closure is None else {'path':closure,'sha256':closure_sha256},
+                  'verification_scope':'CLOSED_SHADOW_TEST' if closure is not None else 'STORAGE_ONLY_NO_RUN_ACCEPTANCE',
                   'bulk_bytes': sum(item['bytes'] for item in remove.values()),
                   'retained_bytes': sum(item['bytes'] for item in manifest['entries']
                                         if item['type'] == 'file' and item['path'] not in remove),
