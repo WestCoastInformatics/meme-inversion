@@ -100,6 +100,9 @@ with tempfile.TemporaryDirectory(prefix='ncim-release-review-') as temporary:
  elif capsule['artifact_type']=='ncimeta-release-operation' and capsule['operation']=='compare-shadow':
   from compare_shadow import run
   result=run(capsule)
+ elif capsule['artifact_type']=='ncimeta-release-operation' and capsule['operation']=='close-shadow':
+  from shadow_lifecycle import run
+  result=run(capsule)
  else:raise ValueError('Unknown release operation')
  print('BEGIN_COMMON_REPLAY_RESULT');print(json.dumps(result));print('END_COMMON_REPLAY_RESULT',flush=True)
 """.replace('PAYLOAD',repr(payload))
@@ -122,7 +125,7 @@ locations=[pathlib.Path(x) for x in LOCATIONS]
 found=[locations[0].resolve()] if locations[0].is_dir() else sorted({x.resolve() for x in locations[1:] if x.is_dir()})
 if len(found)!=1:raise RuntimeError('No unique run directory')
 root=found[0]
-names=['status.json','progress.json','launch.json','result.json','preparation.json','acquisition.json','raw-result.json','correction-audit.json','correction-audit-execution.json','parent-records.json','acceptance-review.json','shadow-comparison.json'] if COLLECT else ['status.json','progress.json']
+names=['status.json','progress.json','launch.json','result.json','preparation.json','acquisition.json','raw-result.json','correction-audit.json','correction-audit-execution.json','parent-records.json','acceptance-review.json','shadow-comparison.json','shadow-closure.json'] if COLLECT else ['status.json','progress.json']
 result={'source':SOURCE,'run_id':RUN_ID,'run_directory':str(root),'records':{}}
 for name in names:
  path=root/name
@@ -237,15 +240,21 @@ def main():
     acceptance.add_argument('lock')
     acceptance.add_argument('--policy', choices=('exact-v1','mth-retained-identity-v1','nci-reviewed-qa-v1'), required=True)
     acceptance.add_argument('--qa-decision')
+    acceptance.add_argument('--comparison',help='Later verified official comparison for a shadow request')
     acceptance.add_argument('--diagnostic')
     acceptance.add_argument('--review-id', required=True)
     acceptance.add_argument('--output', required=True)
     late=commands.add_parser('compare-shadow',help='Compare retained shadow output with a later official reference; no conversion')
     late.add_argument('lock');late.add_argument('--reference',required=True);late.add_argument('--comparison-id',required=True);late.add_argument('--output',required=True)
+    closing=commands.add_parser('close-shadow',help='Publish compact final shadow-test evidence after verified comparison/review; no deletion')
+    closing.add_argument('lock');closing.add_argument('--comparison',required=True);closing.add_argument('--review')
+    closing.add_argument('--closure-id',required=True);closing.add_argument('--output',required=True)
     for name in ('plan', 'compact', 'restore', 'retire-plan', 'retire-bulk'):
         child = commands.add_parser('retention-' + name)
         if name in ('plan', 'retire-plan'):
             child.add_argument('--run-id', required=True)
+            child.add_argument('--closure',help='Server path of a completed shadow closure')
+            child.add_argument('--closure-sha256')
             if name == 'plan':
                 child.add_argument('--verification')
                 child.add_argument('--verification-sha256')
@@ -270,11 +279,15 @@ def main():
     elif args.command == 'compare-shadow':
         from compare_shadow import capsule
         program=bootstrap_release_operation(capsule(load(args.lock),load(args.reference),args.comparison_id))
+    elif args.command == 'close-shadow':
+        from shadow_lifecycle import capsule
+        program=bootstrap_release_operation(capsule(load(args.lock),load(args.comparison),load(args.review) if args.review else None,args.closure_id))
     elif args.command == 'review-native':
         from release_operations import review_capsule
         program = bootstrap_release_operation(review_capsule(load(args.lock),args.policy,
             load(args.diagnostic) if args.diagnostic else None,args.review_id,
-            qa_decision=load(args.qa_decision) if args.qa_decision else None))
+            qa_decision=load(args.qa_decision) if args.qa_decision else None,
+            late_comparison=load(args.comparison) if args.comparison else None))
     elif args.command == 'retry-mth-audit':
         program = bootstrap_review(audit_review_capsule(args.parent_run_id, args.review_id))
     elif args.command.startswith('retention-'):

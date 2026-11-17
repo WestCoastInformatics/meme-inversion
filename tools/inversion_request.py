@@ -23,7 +23,7 @@ MODULES = ('inversion_worker.py', 'replay_process.py', 'replay_mth_core.py',
            'audit_mth_corrections.py', 'run_nci_core_replay.py', 'check_core_comparison.py',
            'replay_framework_core.py','compare_framework_core.py','audit_mdr_corrections.py', 'nci_configuration.py', 'nci_source_plan.py',
            'snomed_configuration.py', 'mth_configuration.py',
-           'replay_retention.py', 'archive_retained_source.py')
+           'replay_retention.py', 'archive_retained_source.py', 'shadow_records.py')
 ADAPTERS = {'NCI': 'nci-oct2026-v1', 'SNOMEDCT_US': 'snomed-sep2026-v1', 'MTH': 'mth-2026aa-v1',
             'MDR':'mdr-29-1-v1','RADLEX':'radlex-4-3-v1'}
 
@@ -134,7 +134,8 @@ def retention_capsule(operation, parameters):
               'compact': {'plan_path', 'plan_sha256'},
               'restore': {'plan_path', 'plan_sha256', 'destination'},
               'retire-plan': {'run_id'}, 'retire-bulk': {'plan_path', 'plan_sha256'}}
-    if operation not in fields or set(parameters) != fields[operation]:
+    optional={'closure','closure_sha256'} if operation in ('plan','retire-plan') else set()
+    if operation not in fields or not fields[operation]<=set(parameters) or set(parameters)-fields[operation]-optional:
         raise ValueError('Invalid retention operation parameters')
     ref = commit('HEAD')
     modules, provenance = {}, []
@@ -309,6 +310,7 @@ def main():
     review.add_argument('--target', required=True)
     review.add_argument('--policy', choices=('exact-v1','mth-retained-identity-v1','nci-reviewed-qa-v1'), required=True)
     review.add_argument('--qa-decision')
+    review.add_argument('--comparison',help='Later verified comparison receipt for a shadow request')
     review.add_argument('--diagnostic')
     review.add_argument('--scratch-parent')
     review.add_argument('--output', required=True)
@@ -329,7 +331,8 @@ def main():
         if Path(args.target) != release_worker.verify_lock(native_lock):raise ValueError('Target differs from native release lock')
         report = native_acceptance.evaluate(native_lock,Path(args.target),load(args.result),args.policy,
             load(args.diagnostic) if args.diagnostic else None,Path(args.scratch_parent) if args.scratch_parent else None,
-            qa_decision=load(args.qa_decision) if args.qa_decision else None)
+            qa_decision=load(args.qa_decision) if args.qa_decision else None,
+            late_comparison=load(args.comparison) if args.comparison else None)
         write_new(args.output,report)
         print(json.dumps({'report':args.output,'status':report['status'],'raw_comparison_changed':False,'production_eligible':False}))
         raise SystemExit(0 if report['accepted'] else 3)

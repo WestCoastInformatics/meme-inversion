@@ -18,14 +18,15 @@ def require(value, message):
     if not value:raise ValueError(message)
 
 
-def evaluate(lock, target, result, policy, diagnostic=None, scratch_parent=None, progress=lambda message:None, qa_decision=None):
+def evaluate(lock, target, result, policy, diagnostic=None, scratch_parent=None, progress=lambda message:None, qa_decision=None, late_comparison=None):
     if 'records' in result:result = result['records']['result.json']
     require(policy in POLICIES, 'Unknown reviewed acceptance policy')
     require(lock.get('artifact_type') == 'ncimeta-native-release-lock' and
             lock.get('lock_sha256') == manifests.digest({k:v for k,v in lock.items() if k != 'lock_sha256'}), 'Frozen native lock differs')
     config = lock['configuration'];target = Path(target)
-    require(lock['manifest']['purpose']=='historical-replay',
-            'This acceptance review requires a historical oracle; compare-shadow attaches a reference separately')
+    require(lock['manifest']['purpose'] in ('historical-replay','shadow'),'Unsupported native review purpose')
+    if lock['manifest']['purpose']=='historical-replay':
+        require(config.get('replay',{}).get('comparison_profile')=='exact','Historical native review requires strict exact comparison')
     require(target.name == config['version'] and lock['manifest']['configuration'] == config and
             lock['manifest_sha256'] == manifests.digest(lock['manifest']) and
             lock['plan_sha256'] == manifests.digest(lock['plan']), 'Frozen source/manifest/plan differs')
@@ -36,10 +37,16 @@ def evaluate(lock, target, result, policy, diagnostic=None, scratch_parent=None,
             result.get('production_eligible') is False, 'Input integrity or dev-only execution facts missing')
     require(result.get('stages') and len(result['stages']) == len(lock['plan']['stages']) and
             all(item['exit_status'] == 0 for item in result['stages']), 'All declared native stages must complete successfully')
-    reference = lock['manifest']['artifacts'][config['replay']['reference_ref']]
+    from shadow_records import reference_context
+    reference,comparison,comparison_acceptance=reference_context(lock,result,late_comparison)
+    verified=None
+    if late_comparison is not None:
+        from compare_shadow import verify_report
+        verified=verify_report(lock,target,result,late_comparison)
+        require(result['comparison']['output_budget']['within_budget'] is True,'Review cannot waive an exceeded shadow output budget')
     require((reference['artifact_type'],reference['source'],reference['version'],reference['data'].get('reference_stage')) ==
             ('reference-inversion',config['source'],config['version'],'inversion-src'), 'Current pre-insertion official reference required')
-    expected = {item['role']:item for item in reference['files']};files = result['comparison']['files']
+    expected = {item['role']:item for item in reference['files']};files = comparison['files']
     require(set(expected) == set(files) == set(lock['plan']['output_files']), 'Complete output coverage required')
     for name,item in files.items():
         manifests._relative(name)
@@ -53,13 +60,17 @@ def evaluate(lock, target, result, policy, diagnostic=None, scratch_parent=None,
         'production_eligible':False, 'issues':[], 'status':'REVIEW_REQUIRED', 'accepted':False,
         'exact_outputs':sum(item['exact_match'] for item in files.values()), 'compared_outputs':len(files),
         'scope':'Acceptance of this preserved-input dev inversion only; operational preparation, QA and insertion remain separate gates.'}
+    if late_comparison is not None:
+        review.update(late_comparison_content_sha256=manifests.digest(late_comparison),
+                      comparison_id=late_comparison['comparison_id'],reference_artifact_sha256=manifests.digest(reference),
+                      comparison_acceptance=copy.deepcopy(comparison_acceptance))
     if not result['comparison']['validation']['passed'] and policy!='nci-reviewed-qa-v1':
         review['issues'].append({'code':'OUTPUT_VALIDATION_FAILED','message':'Resolve the recorded source/QA findings before acceptance.'})
         review['review_content_sha256'] = manifests.digest(review)
         return review
     snapshots = {name:manifests._stamp((target/name).lstat()) for name in files}
     if policy == 'exact-v1':
-        require(all(item['exact_match'] for item in files.values()) and result['acceptance']['status'] == 'PASS_EXACT', 'Exact policy cannot accept differences')
+        require(all(item['exact_match'] for item in files.values()) and comparison_acceptance['status'] == 'PASS_EXACT', 'Exact policy cannot accept differences')
         for name,item in files.items():
             with manifests._open(target/name) as handle:
                 before = manifests._stamp(os.fstat(handle.fileno()))
@@ -68,10 +79,13 @@ def evaluate(lock, target, result, policy, diagnostic=None, scratch_parent=None,
                 require(manifests._stamp(os.fstat(handle.fileno())) == before == manifests._stamp((target/name).lstat()), 'Retained output changed during review')
         review.update(status='PASS_EXACT',accepted=True)
     elif policy=='mth-retained-identity-v1':
-        require(lock['source_profile'] == 'mth-prepared-inputs-v1' and config['replay']['comparison_profile'] == 'exact', 'Unreviewed MTH native capability')
+        require(lock['source_profile'] == 'mth-prepared-inputs-v1', 'Unreviewed MTH native capability')
+        if diagnostic is None and late_comparison is not None:
+            from diagnose_native_mth import diagnose
+            diagnostic=diagnose(lock,target,result,progress=progress,late_comparison=late_comparison)
         require(diagnostic is not None and scratch_parent is not None, 'Full MTH diagnostic and external scratch parent required')
         from explain_native_mth import explain
-        proof = explain(lock,target,result,diagnostic,scratch_parent,progress=progress)
+        proof = explain(lock,target,result,diagnostic,scratch_parent,progress=progress,late_comparison=late_comparison)
         require(proof['every_difference_explained'] and proof['scratch_removed'] and not proof['acceptance_changed'] and
                 not proof['native_data_modified'], 'Incomplete correction proof')
         review.update(status='PASS_WITH_VERIFIED_CORRECTIONS',accepted=True,proof=proof)
@@ -79,12 +93,16 @@ def evaluate(lock, target, result, policy, diagnostic=None, scratch_parent=None,
         require(lock['source_profile']=='nci-publisher-inputs-v1' and qa_decision is not None and scratch_parent is not None,
                 'Reviewed exact NCIt QA decision and external temporary workspace required')
         from apply_native_nci_qa import apply_and_validate
-        proof=apply_and_validate(lock,target,result,qa_decision,scratch_parent,progress=progress)
+        proof=apply_and_validate(lock,target,result,qa_decision,scratch_parent,progress=progress,late_comparison=late_comparison)
         require(proof['passed'] and proof['post_qa_validation']['passed'] and proof['scratch_removed'] and
                 not proof['native_data_modified'] and not proof['raw_comparison_changed'], 'Incomplete NCIt QA view proof')
         review.update(status='PASS_WITH_REVIEWED_QA',accepted=True,proof=proof,
-                      persistent_application_authorized=False,accepted_output_stage='temporary-post-inversion-QA-view')
+                      qa_decision=copy.deepcopy(qa_decision),persistent_application_authorized=False,
+                      accepted_output_stage='temporary-post-inversion-QA-view')
     require(all(manifests._stamp((target/name).lstat()) == before for name,before in snapshots.items()),
             'Output set changed during the complete acceptance review')
+    if verified is not None:
+        from compare_shadow import verify_snapshots
+        verify_snapshots(verified)
     review['review_content_sha256'] = manifests.digest(review)
     return review

@@ -22,6 +22,8 @@ def validate_reference(lock,reference):
         manifests._relative(item['role']);manifests.location(item,False)
         if type(item.get('bytes')) is not int or item['bytes']<0 or not re.fullmatch('[0-9a-f]{64}',item.get('sha256','')):
             raise ValueError('Late reference requires exact byte counts and SHA-256 values')
+    from shadow_records import reference_stage
+    reference_stage(reference,config['version'])
     from release_execution import verify_locations
     from release_worker import ROOT
     verify_locations({'artifacts':{'late-reference':reference}},ROOT/'sources'/config['version'])
@@ -45,10 +47,30 @@ def compare(lock,target,original,reference):
     passed=current['validation']['passed'] and current['output_budget']['within_budget'] and all(x['exact_match'] for x in files.values())
     return {'schema_version':1,'artifact_type':'ncimeta-shadow-comparison','source':lock['request']['source'],
         'version':lock['request']['version'],'parent_run_id':lock['run_id'],'lock_sha256':lock['lock_sha256'],
-        'reference_artifact_sha256':manifests.digest(reference),'comparison':{'files':files,'validation':current['validation']},
+        'reference_artifact':copy.deepcopy(reference),'reference_artifact_sha256':manifests.digest(reference),
+        'raw_result_content_sha256':manifests.digest(original),'comparison':{'files':files,'validation':current['validation']},
         'comparison_complete':True,'status':'PASS_EXACT' if passed else 'DIFFERENCES_REQUIRE_REVIEW',
         'accepted':passed,'production_eligible':False,'reference_attached_after_execution':True,
         'original_shadow_result_changed':False,'native_inversion_repeated':False,'source_data_changed':False}
+
+
+def verify_report(lock,target,original,report):
+    """Reopen all official bytes and reproduce a later receipt without conversion."""
+    from shadow_records import comparison_context
+    reference,_,_=comparison_context(lock,original,report)
+    validate_reference(lock,reference)
+    issues=[];verified=manifests.verify_files({'late-reference':reference},True,issues)
+    if issues or len(verified)!=len(reference['files']) or any(x['status']!='VERIFIED' for x in verified):
+        raise ValueError('Later official reference no longer verifies')
+    current=compare(lock,target,original,reference)
+    if any(report.get(key)!=value for key,value in current.items()):raise ValueError('Later comparison no longer reproduces')
+    verify_snapshots(verified)
+    return verified
+
+
+def verify_snapshots(verified):
+    if any(list(manifests._stamp(Path(x['local_path']).lstat()))!=x['snapshot'] for x in verified):
+        raise ValueError('Official reference changed during the operation')
 
 
 def capsule(lock,reference,comparison_id):
@@ -80,6 +102,8 @@ def run(capsule):
         with manifests._open(parent/'result.json') as h:raw=h.read()
         original=json.loads(raw)
         with operation_record(folder,lock,args['comparison_id'],'comparing-reference'):
+            from shadow_records import output_stamps,verify_output_stamps
+            watched=output_stamps(lock,target)
             # Reuse the existing reviewed archive downloader and physical verifier.
             # The derived object is acquisition-only, never a new execution lock.
             acquisition={'request':lock['request'],'profile':lock['profile'],'manifest':{'artifacts':{'late-reference':reference}}}
@@ -96,6 +120,7 @@ def run(capsule):
             if any(list(manifests._stamp(Path(x['local_path']).lstat()))!=x['snapshot'] for x in verified):raise ValueError('Official reference changed during comparison')
             worker.verify_candidate_inputs(lock,target);worker.legacy.runtime(lock);links=verify_planned_links(lock,target)
             if (parent/'result.json').read_bytes()!=raw:raise ValueError('Original shadow result changed')
+            verify_output_stamps(watched)
             report.update(apparatus_ref=capsule['apparatus_ref'],comparison_id=args['comparison_id'],parent_result_sha256=hashlib.sha256(raw).hexdigest(),
                           reference_files_verified=len(verified),runtime_files_verified=169,native_links_verified=links)
             report['report_sha256']=manifests.digest(report)

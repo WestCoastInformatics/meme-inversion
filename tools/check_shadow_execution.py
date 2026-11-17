@@ -15,6 +15,9 @@ import shadow_execution as shadow
 
 def prepare(lock,run,path):
     reference=lock['manifest']['artifacts'].pop('official')
+    reference['data']['file_stage_proof']={'review_status':'reviewed','review_id':'confined-late-reference-fixture',
+        'basis':'Independent tiny pre-insertion golden fixture files',
+        'files':{x['role']:{k:x[k] for k in ('uri','sha256','bytes')} for x in reference['files']}}
     lock['manifest']['purpose']='shadow';lock['configuration'].pop('replay')
     lock['manifest']['artifacts'][lock['configuration']['environment_profile']]['data']['shadow_resource_budget']={
         'review_status':'reviewed','review_id':'tiny-shadow-fixture','basis':'Complete tiny native inputs and bounded fixture outputs',
@@ -87,6 +90,8 @@ def check():
         good(fixtures.manifests.load(root/'qa/replay-requests/late-unit-comparison/status.json')['status']=='complete',
              'late child has inspectable completion state')
         badcap=copy.deepcopy(cap);badcap['parameters']['comparison_id']='late-unit-failed';badcap['parameters']['reference']['files'][0]['sha256']='0'*64
+        bad_reference=badcap['parameters']['reference']
+        bad_reference['data']['file_stage_proof']['files'][bad_reference['files'][0]['role']]['sha256']='0'*64
         badcap['capsule_sha256']=fixtures.manifests.digest({k:v for k,v in badcap.items() if k!='capsule_sha256'})
         with patch.object(fixtures.legacy,'guard'),patch.object(fixtures.legacy,'idle'),patch.object(fixtures.legacy,'runtime'),patch.object(worker.shutil,'disk_usage',return_value=SimpleNamespace(free=128*1024**3)):
             reject(lambda:later.run(badcap),'bad official bytes cannot create a comparison pass')
@@ -108,6 +113,7 @@ def check():
         bad=copy.deepcopy(reference);bad['files'].pop()
         reject(lambda:later.compare(lock,target,result,bad),'late reference must cover all outputs exactly')
         bad=copy.deepcopy(reference);bad['files'][0]['sha256']='0'*64
+        if 'file_stage_proof' in bad['data']:bad['data']['file_stage_proof']['files'][bad['files'][0]['role']]['sha256']='0'*64
         compared=later.compare(lock,target,result,bad)
         good(compared['status']=='DIFFERENCES_REQUIRE_REVIEW' and not compared['accepted'],'late byte differences stay review-required')
         changed.write_bytes(original+b'wrong\n')

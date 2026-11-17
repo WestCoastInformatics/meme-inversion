@@ -108,23 +108,27 @@ def _validate(lock,target,paths):
     return {'passed':True,'issues':[],'facts':{'structure':structure,'source_atom_ids':copy.deepcopy(bounds)}},declared
 
 
-def apply_and_validate(lock,target,result,decision,scratch_parent,progress=lambda message:None):
+def apply_and_validate(lock,target,result,decision,scratch_parent,progress=lambda message:None,late_comparison=None):
     """Return a complete bounded proof or fail closed on any unmodeled change."""
     if 'records' in result:result=result['records']['result.json']
     target=Path(target);scratch_parent=Path(scratch_parent);original_result=copy.deepcopy(result)
     require(lock.get('artifact_type')=='ncimeta-native-release-lock' and lock.get('schema_version')==1 and
             lock['lock_sha256']==manifests.digest({k:v for k,v in lock.items() if k!='lock_sha256'}),'Frozen native lock changed')
     config=lock['configuration'];plan=lock['plan']
-    require(lock['manifest']['purpose']=='historical-replay','Reviewed historical QA view requires an existing official reference')
+    require(lock['manifest']['purpose'] in ('historical-replay','shadow'),'Unsupported QA view purpose')
+    if lock['manifest']['purpose']=='historical-replay':
+        require(config['replay']['reference_stage']=='inversion-src' and config['replay']['comparison_profile']=='exact',
+                'Only the pre-insertion strict comparison stage is supported')
     source._version(config['version'])
     require(config==lock['manifest']['configuration'] and lock['manifest_sha256']==manifests.digest(lock['manifest']) and lock['plan_sha256']==manifests.digest(plan), 'Frozen manifest/configuration/plan differs')
     require(config['source']=='NCI' and target.name==config['version'] and plan['source']=='NCI' and plan['version']==config['version'],'QA target/source/release differs')
     require((result['source'],result['version'],result['run_id'],result['lock_sha256'])==('NCI',config['version'],lock['run_id'],lock['lock_sha256']), 'Completed result is bound to another request')
-    require(result['acceptance']['status']=='DIFFERENCES_REQUIRE_REVIEW' and result.get('declared_inputs_unchanged') is True and result.get('insertion_executed') is False and result.get('production_eligible') is False,'A preserved dev-only strict-difference result is required')
-    require(config['output_stage']==config['replay']['reference_stage']=='inversion-src' and config['replay']['comparison_profile']=='exact','Only the pre-insertion strict comparison stage is supported')
-    reference=lock['manifest']['artifacts'][config['replay']['reference_ref']]
+    from shadow_records import reference_context
+    reference,comparison,acceptance=reference_context(lock,result,late_comparison)
+    require(acceptance['status']=='DIFFERENCES_REQUIRE_REVIEW' and result.get('declared_inputs_unchanged') is True and result.get('insertion_executed') is False and result.get('production_eligible') is False,'A preserved dev-only strict-difference result is required')
+    require(config['output_stage']=='inversion-src','Only the pre-insertion strict comparison stage is supported')
     require((reference['artifact_type'],reference['source'],reference['version'],reference['data'].get('reference_stage'))==('reference-inversion','NCI',config['version'],'inversion-src'),'Current-release inversion oracle required')
-    refs={x['role']:x for x in reference['files']};files=result['comparison']['files']
+    refs={x['role']:x for x in reference['files']};files=comparison['files']
     require(len(reference['files'])==5 and set(refs)==set(files)==set(plan['output_files'])==set(OUTPUTS),'Exactly five complete output bindings required')
     for name,item in files.items():
         require(_same(item['reference'],refs[name]),'Raw comparison reference differs from lock')

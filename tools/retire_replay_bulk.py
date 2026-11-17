@@ -48,47 +48,24 @@ def namespace(source, create=False):
     return target
 
 
-def context(run_id):
-    source, previous, archive, pins, lock, state, control = retention._preservation_context(run_id)
-    # Other retained common locks may consume the tree too, even without links.
-    for folder in (ROOT / 'qa/replay-requests').iterdir():
-        if folder.is_symlink() or not folder.is_dir():
-            continue
-        path = folder / 'case.lock.json'
-        if path.is_file() and not path.is_symlink():
-            other = storage._load(path)
-            def visit(value):
-                if isinstance(value, dict):
-                    for key, child in value.items():
-                        if key not in ('modules_b64', 'code_files', 'runtime_files'):
-                            visit(child)
-                elif isinstance(value, list):
-                    for child in value: visit(child)
-                elif isinstance(value, str):
-                    from urllib.parse import unquote, urlsplit
-                    if value.startswith('file:'):
-                        locator = os.path.normpath(unquote(urlsplit(value).path))
-                    elif value.startswith('/'):
-                        locator = os.path.normpath(value)
-                    else:
-                        return
-                    if locator == str(source) or locator.startswith(str(source) + '/'):
-                        raise RuntimeError('Another common lock depends on this retained tree')
-            visit(other.get('case', other.get('manifest', {})))
+def context(run_id,closure=None,closure_sha256=None):
+    source, previous, archive, pins, lock, state, control = retention._preservation_context(run_id,closure,closure_sha256,require_archive=False)
+    # Shared preservation checks cover other frozen locks and physical links.
     return source, pins
 
 
-def plan(run_id):
+def plan(run_id,closure=None,closure_sha256=None):
     storage.guard()
     with runtime_lock(ROOT):
         retention._idle()
-        source, pins = context(run_id)
+        source, pins = context(run_id,closure,closure_sha256)
         manifest, capture = storage._tree(source)
         remove = {item['path']: {'bytes': item['bytes'], 'sha256': item['sha256']}
                   for item in manifest['entries'] if eligible(item)}
         report = {'policy': POLICY, 'status': 'PLANNED', 'run_id': run_id,
                   'source': str(source), 'manifest': manifest, 'source_capture': capture,
                   'remove': remove, 'evidence': pins, 'minimum_bulk_bytes': MINIMUM_BYTES,
+                  'closure':None if closure is None else {'path':closure,'sha256':closure_sha256},
                   'bulk_bytes': sum(item['bytes'] for item in remove.values()),
                   'retained_bytes': sum(item['bytes'] for item in manifest['entries']
                                         if item['type'] == 'file' and item['path'] not in remove),
@@ -109,7 +86,8 @@ def _load(plan_path, plan_sha256):
     report, pin = retention._record(path)
     if pin['sha256'] != plan_sha256 or report.get('policy') != POLICY or report.get('status') != 'PLANNED':
         raise ValueError('Retirement plan identity changed')
-    source, pins = context(report['run_id'])
+    closed=report.get('closure')
+    source, pins = context(report['run_id'],closed['path'] if closed else None,closed['sha256'] if closed else None)
     if report['source'] != str(source) or path != namespace(source) / 'plan.json' or pins != report['evidence']:
         raise ValueError('Retirement context changed')
     storage._manifest(report['manifest'], capability_source=source)

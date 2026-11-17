@@ -55,13 +55,13 @@ def freeze(operation, parameters, seeds):
     return value
 
 
-def review_capsule(lock, policy, diagnostic, review_id, qa_decision=None):
+def review_capsule(lock, policy, diagnostic, review_id, qa_decision=None, late_comparison=None):
     import re
     from native_acceptance import POLICIES
     if policy not in POLICIES:raise ValueError('Unknown reviewed acceptance policy')
     if not re.fullmatch(r'[a-z0-9][a-z0-9-]{1,70}',review_id) or review_id == lock['run_id']:
         raise ValueError('A separate safe review identity is required')
-    return freeze('review-native',{'lock':lock,'policy':policy,'diagnostic':diagnostic,'review_id':review_id,'qa_decision':qa_decision},
+    return freeze('review-native',{'lock':lock,'policy':policy,'diagnostic':diagnostic,'review_id':review_id,'qa_decision':qa_decision,'late_comparison':late_comparison},
                   {'native_acceptance.py','release_worker.py','explain_native_mth.py','diagnose_native_mth.py','audit_mth_corrections.py'})
 
 
@@ -83,11 +83,24 @@ def run_review(capsule):
         with manifests._open(parent/'result.json') as handle:raw = handle.read()
         result = json.loads(raw)
         with operation_record(folder,lock,args['review_id'],'reviewing'):
+            from shadow_records import output_stamps,verify_output_stamps
+            watched=output_stamps(lock,target)
+            late=args.get('late_comparison');pins=[]
+            if late is not None:
+                from shadow_records import child
+                _,pins=child(worker.ROOT,late['comparison_id'],'shadow-comparison.json',lock['run_id'],late)
+                if late.get('parent_result_sha256')!=hashlib.sha256(raw).hexdigest():raise ValueError('Later comparison binds another parent result file')
             review = evaluate(lock,target,result,args['policy'],args['diagnostic'],folder,
-                              progress=lambda message:print(message,flush=True),qa_decision=args.get('qa_decision'))
+                              progress=lambda message:print(message,flush=True),qa_decision=args.get('qa_decision'),late_comparison=late)
             worker.legacy.runtime(lock)
+            worker.verify_candidate_inputs(lock,target)
             links = verify_planned_links(lock,target)
             if (parent/'result.json').read_bytes() != raw:raise ValueError('Original result changed during review')
+            verify_output_stamps(watched)
+            if pins:
+                from shadow_records import verify_pins
+                verify_pins(pins)
+                review['comparison_receipt_file_sha256']=pins[0]['sha256']
             review.update(apparatus_ref=capsule['apparatus_ref'],parent_result_sha256=hashlib.sha256(raw).hexdigest(),
                           review_id=args['review_id'],runtime_files_reverified=169,native_links_reverified=links)
             review.pop('review_content_sha256',None);review['review_content_sha256'] = manifests.digest(review)

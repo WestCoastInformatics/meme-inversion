@@ -158,14 +158,23 @@ def status(version):
 
 
 def _no_live_dependencies(source, lock):
+    from urllib.parse import unquote,urlsplit
     def visit(value):
         if isinstance(value, dict):
-            for item in value.values():visit(item)
+            for key,item in value.items():
+                if key not in ('modules_b64','code_files','runtime_files'):visit(item)
         elif isinstance(value, list):
             for item in value:visit(item)
-        elif isinstance(value, str) and (value == str(source) or value.startswith(str(source) + '/')):
-            raise RuntimeError('Preserved tree is still a declared execution dependency')
+        elif isinstance(value, str):
+            locator=os.path.normpath(unquote(urlsplit(value).path)) if value.startswith('file:') else os.path.normpath(value) if value.startswith('/') else None
+            if locator is not None and (locator==str(source) or locator.startswith(str(source)+'/')):
+                raise RuntimeError('Preserved tree is still a declared execution dependency')
     visit(lock.get('case', lock.get('manifest')))
+    for folder in (ROOT/'qa/replay-requests').iterdir():
+        if folder.is_symlink() or not folder.is_dir():continue
+        path=folder/'case.lock.json'
+        if path.is_file() and not path.is_symlink():
+            other=storage._load(path);visit(other.get('case',other.get('manifest',{})))
     for release in (ROOT / 'sources').iterdir():
         if release == source:
             continue
@@ -181,7 +190,7 @@ def _no_live_dependencies(source, lock):
                 raise RuntimeError('A source dependency links into the preserved tree: ' + str(link))
 
 
-def _preservation_context(run_id):
+def _preservation_context(run_id, closure=None, closure_sha256=None, require_archive=True):
     """Storage preservation is independent of semantic acceptance of a test."""
     _run(run_id)
     control = ROOT / 'qa/replay-requests' / run_id
@@ -205,21 +214,28 @@ def _preservation_context(run_id):
             or state.get('preserved_source') != str(source)):
         raise ValueError('Preserved tree is not the declared predecessor')
     archive_path = ROOT / 'sources' / (version + '.tgz')
+    closure_pins=[]
+    if (closure is None)!=(closure_sha256 is None):raise ValueError('Closure path and SHA-256 must be supplied together')
     if native:
         from urllib.parse import urlsplit, unquote
-        if lock['manifest']['purpose']=='shadow':raise ValueError('Archive-backed shadow cleanup awaits an independently bound official reference')
-        reference = lock['manifest']['artifacts'][lock['configuration']['replay']['reference_ref']]
+        if lock['manifest']['purpose']=='shadow':
+            from shadow_records import closure_context
+            reference,closure_pins=closure_context(ROOT,lock,closure,closure_sha256)
+        else:
+            if closure is not None:raise ValueError('A historical replay cannot use shadow closure evidence')
+            reference = lock['manifest']['artifacts'][lock['configuration']['replay']['reference_ref']]
         values = {(unquote(urlsplit(item['uri']).path), item['archive_sha256']) for item in reference['files']
                   if item.get('archive_format') == 'tar.gz' and urlsplit(item['uri']).scheme == 'file'}
         archives = [{'archive_path': path, 'archive_sha256': checksum} for path, checksum in values if path == str(archive_path)]
     else:
+        if closure is not None:raise ValueError('A historical replay cannot use shadow closure evidence')
         archives = [item for item in lock['case']['acquisition']['archives'] if item['archive_path'] == str(archive_path)]
-    if len(archives) != 1:
+    if len(archives) != 1 and (require_archive or not closure_pins):
         raise ValueError('No unique pinned current-version official archive')
     for active in (source / 'replay-active-run.json', source / 'etc/replay-active-run.json'):
         if active.exists() and storage._load(active).get('status') not in ('complete', 'failed'):
             raise RuntimeError('Preserved attempt is still active')
-    return source, previous, archives[0], [lock_pin, state_pin, previous_pin], lock, state, control
+    return source, previous, archives[0] if len(archives)==1 else None, [lock_pin, state_pin, previous_pin]+closure_pins, lock, state, control
 
 
 def _verified_context(run_id, verification, verification_sha256):
@@ -293,12 +309,13 @@ def _verified_context(run_id, verification, verification_sha256):
     return source, previous, archive, [item for item in pins if item]
 
 
-def _context(run_id, verification=None, verification_sha256=None):
+def _context(run_id, verification=None, verification_sha256=None, closure=None, closure_sha256=None):
     if (verification is None) != (verification_sha256 is None):
         raise ValueError('Independent verification path and SHA-256 must be supplied together')
     if verification is not None:
+        if closure is not None or closure_sha256 is not None:raise ValueError('Choose historical verification or shadow closure, not both')
         return _verified_context(run_id, verification, verification_sha256)
-    return _preservation_context(run_id)[:4]
+    return _preservation_context(run_id,closure,closure_sha256)[:4]
 
 
 def _matches_previous(manifest, previous):
@@ -346,11 +363,11 @@ def _archive_matches(archive, manifest):
     return matched
 
 
-def plan(run_id, verification=None, verification_sha256=None):
+def plan(run_id, verification=None, verification_sha256=None, closure=None, closure_sha256=None):
     storage.guard()
     with runtime_lock(ROOT):
         _idle()
-        source, previous, archive, pins = _context(run_id, verification, verification_sha256)
+        source, previous, archive, pins = _context(run_id, verification, verification_sha256,closure,closure_sha256)
         manifest, capture = storage._tree(source)
         _matches_previous(manifest, previous)
         matches = _archive_matches(archive, manifest)
@@ -360,7 +377,9 @@ def plan(run_id, verification=None, verification_sha256=None):
                   'manifest': manifest, 'source_capture': capture, 'archive': archive,
                   'remove': matches, 'evidence': pins, 'new_archive_created': False,
                   'verification': None if verification is None else {'path': verification, 'sha256': verification_sha256},
-                  'verification_scope': 'PRESERVATION_ONLY_NO_RUN_ACCEPTANCE' if verification is None else 'PRESERVATION_AND_EXISTING_INDEPENDENT_ACCEPTANCE',
+                  'closure': None if closure is None else {'path':closure,'sha256':closure_sha256},
+                  'verification_scope': 'PRESERVATION_AND_CLOSED_SHADOW_TEST' if closure is not None else
+                                        'PRESERVATION_ONLY_NO_RUN_ACCEPTANCE' if verification is None else 'PRESERVATION_AND_EXISTING_INDEPENDENT_ACCEPTANCE',
                   'tool_sha256': storage._file_sha(Path(__file__).resolve()),
                   'storage_helper_sha256': storage._file_sha(Path(storage.__file__).resolve()),
                   'duplicate_bytes': sum(item['bytes'] for item in manifest['entries'] if item['path'] in matches),
@@ -433,7 +452,9 @@ def compact(plan_path, plan_sha256):
                 raise RuntimeError('Acceptance/verification evidence changed')
         # Re-run acceptance and output checks; a plan is not permission to delete changed data.
         scan_pin = record['verification']
-        _context(record['run_id'], scan_pin['path'] if scan_pin else None, scan_pin['sha256'] if scan_pin else None)
+        closed=record.get('closure')
+        _context(record['run_id'], scan_pin['path'] if scan_pin else None, scan_pin['sha256'] if scan_pin else None,
+                 closed['path'] if closed else None,closed['sha256'] if closed else None)
         # Planning verified each mapped member. The externally pinned plan plus
         # an unchanged SHA-256 of the entire archive preserves that exact proof;
         # another decompression pass would not add content-identity evidence.
@@ -557,6 +578,8 @@ def main():
     planner.add_argument('--run-id', required=True)
     planner.add_argument('--verification')
     planner.add_argument('--verification-sha256')
+    planner.add_argument('--closure')
+    planner.add_argument('--closure-sha256')
     for name in ('compact', 'restore'):
         child = commands.add_parser(name)
         child.add_argument('--plan-path', required=True)

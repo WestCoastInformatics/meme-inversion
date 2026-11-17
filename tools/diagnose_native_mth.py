@@ -255,7 +255,7 @@ def _identity_matches(observed, expected):
     return all(observed.get(key) == expected.get(key) for key in ('sha256', 'bytes'))
 
 
-def diagnose(lock, target, result=None, examples=5, roles=None, map_max_bytes=128*1024**2, identifiers=(), progress=lambda message: None):
+def diagnose(lock, target, result=None, examples=5, roles=None, map_max_bytes=128*1024**2, identifiers=(), progress=lambda message: None, late_comparison=None):
     if type(examples) is not int or not 0 <= examples <= 20:raise ValueError('Examples must be an integer from0 through20')
     if type(map_max_bytes) is not int or not 0 <= map_max_bytes <= 256*1024**2:raise ValueError('Map Counter input cap must be0 through256MiB per map')
     if (not isinstance(identifiers,(list,tuple)) or len(identifiers)>20 or
@@ -272,14 +272,15 @@ def diagnose(lock, target, result=None, examples=5, roles=None, map_max_bytes=12
             lock['manifest_sha256'] != digest(manifest) or lock['plan_sha256'] != digest(plan) or
             plan.get('source') != 'MTH' or plan.get('version') != config['version']):
         raise ValueError('Lock manifest/plan/current target identity differs')
-    reference = manifest['artifacts'][config['replay']['reference_ref']]
+    if result is not None and 'records' in result:result = result['records']['result.json']
+    from shadow_records import reference_context
+    reference,comparison,_=reference_context(lock,result or {'comparison':{},'acceptance':{}},late_comparison)
     files = reference['files'];references = {item['role']: item for item in files}
     if ((reference['artifact_type'],reference['source'],reference['version'],reference['data'].get('reference_stage')) !=
             ('reference-inversion','MTH',config['version'],'inversion-src') or
             len(files) != len(references) or set(references) != set(plan['output_files']) or RAW not in references):
         raise ValueError('Complete current-release inversion reference descriptors are required')
-    if result is not None and 'records' in result:result = result['records']['result.json']
-    comparisons = result['comparison']['files'] if result else {}
+    comparisons = comparison['files'] if result else {}
     if result is not None:
         if (result.get('source') != 'MTH' or result.get('version') != config['version'] or
                 result.get('run_id') != lock.get('run_id') or result.get('lock_sha256') != lock['lock_sha256'] or set(comparisons) != set(references)):
@@ -311,6 +312,7 @@ def diagnose(lock, target, result=None, examples=5, roles=None, map_max_bytes=12
         'native_data_modified':False,'acceptance_changed':False,
         'raw_result_acceptance':result.get('acceptance') if result else None,
         'scope':'Read-only diagnostic, not acceptance or a correction waiver. Positional shifts are not semantic edit counts; no IDs/bytes/duplicates are normalized.'}
+    if late_comparison is not None:report['late_comparison_content_sha256']=digest(late_comparison)
     for (archive_path,archive_sha,archive_bytes), wanted in groups.items():
         found = set();seen = set()
         with opened(archive_path) as handle:
@@ -360,6 +362,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--lock',required=True,type=Path);parser.add_argument('--target',required=True,type=Path)
     parser.add_argument('--result',type=Path);parser.add_argument('--examples',type=int,default=5)
+    parser.add_argument('--comparison',type=Path,help='Verified later official comparison for a shadow request')
     parser.add_argument('--map-max-bytes',type=int,default=128*1024**2,help='Per-map input cap for full duplicate-preserving Counters, default128MiB, maximum256MiB')
     parser.add_argument('--identifier',action='append',default=[],help='Literal token from observed map/native evidence; count all matching rows and retain bounded full-row examples')
     parser.add_argument('--role',action='append',help='Explicit frozen src/ relative role; defaults to raw-result mismatches')
@@ -367,6 +370,7 @@ def main():
     value = diagnose(load(args.lock),args.target,load(args.result) if args.result else None,args.examples,args.role,
                      map_max_bytes=args.map_max_bytes,
                      identifiers=args.identifier,
+                     late_comparison=load(args.comparison) if args.comparison else None,
                      progress=lambda message:print(message,file=sys.stderr,flush=True))
     json.dump(value,sys.stdout,indent=2);sys.stdout.write('\n')
 

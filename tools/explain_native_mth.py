@@ -205,7 +205,7 @@ def _sort_hash(rows,scratch,native_count=None,stable_subject=False):
     return {'sha256':value.hexdigest(),'bytes':size,'rows':count,'sort_input_bytes':fed['bytes']}
 
 
-def explain(lock,target,result,report,scratch_parent,progress=lambda message:None):
+def explain(lock,target,result,report,scratch_parent,progress=lambda message:None,late_comparison=None):
     target=Path(target);scratch_parent=Path(scratch_parent)
     if 'records' in result:result=result['records']['result.json']
     if 'report' in report:report=report['report']
@@ -220,12 +220,15 @@ def explain(lock,target,result,report,scratch_parent,progress=lambda message:Non
     require(report['raw_result_content_sha256']==diagnostic.digest(result),'Diagnostic is not bound to the original raw result')
     require(lock['configuration']['source']=='MTH' and target.name==lock['configuration']['version'],'Wrong source/target')
     require(result['comparison']['validation']['passed'],'Clean independent candidate physical validation is required')
-    require(result['acceptance']['status']=='DIFFERENCES_REQUIRE_REVIEW','This helper explains a preserved strict-difference result only')
-    reference=lock['manifest']['artifacts'][lock['configuration']['replay']['reference_ref']]
+    from shadow_records import reference_context
+    reference,comparison,acceptance=reference_context(lock,result,late_comparison)
+    require(acceptance['status']=='DIFFERENCES_REQUIRE_REVIEW','This helper explains a preserved strict-difference result only')
+    if late_comparison is not None:
+        require(report.get('late_comparison_content_sha256')==diagnostic.digest(late_comparison),'Diagnostic binds another later comparison')
     require((reference['artifact_type'],reference['source'],reference['version'],reference['data'].get('reference_stage'))==
             ('reference-inversion','MTH',lock['configuration']['version'],'inversion-src'),'Current-release inversion reference required')
     refs={item['role']:item for item in reference['files']}
-    files=result['comparison']['files'];require(set(files)==set(refs),'Incomplete frozen comparison')
+    files=comparison['files'];require(set(files)==set(refs),'Incomplete frozen comparison')
     require(len(refs)==len(reference['files']) and set(refs)==set(lock['plan']['output_files']),'Duplicate/incomplete declared outputs')
     require({name for name,item in files.items() if not item['exact_match']}==CHANGED,'Unexpected difference family; do not broaden this explanation')
     require(scratch_parent.resolve()==scratch_parent and scratch_parent.is_dir() and not scratch_parent.is_relative_to(target.parent),'Scratch must be outside all replaceable source trees')
@@ -354,8 +357,10 @@ def explain(lock,target,result,report,scratch_parent,progress=lambda message:Non
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     for name in ('lock','target','result','diagnostic','scratch-parent'):parser.add_argument('--'+name,required=True,type=Path)
+    parser.add_argument('--comparison',type=Path,help='Verified later official comparison for a shadow request')
     args=parser.parse_args()
     value=explain(diagnostic.load(args.lock),args.target,diagnostic.load(args.result),diagnostic.load(args.diagnostic),args.scratch_parent,
+                  late_comparison=diagnostic.load(args.comparison) if args.comparison else None,
                   progress=lambda message:print(message,flush=True,file=__import__('sys').stderr))
     print(json.dumps(value,indent=2))
 
