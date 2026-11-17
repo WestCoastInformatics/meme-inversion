@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Physical comparison/review/closure/retirement handoffs in confined trees."""
 from contextlib import contextmanager
+import argparse
 import copy
 import json
 import os
@@ -31,10 +32,10 @@ def stage_proof(reference):
 
 
 @contextmanager
-def fixture():
-    with fixtures.fixture('NCI_2027_02B','NCI_2026_12C') as (lock,root,run,path,gold):
+def fixture(stdlib_only=False):
+    with fixtures.fixture('NCI_2027_02B','NCI_2026_12C',stdlib_only=stdlib_only) as (lock,root,run,path,gold):
         fixtures.archive_descriptors(lock,root,run)
-        reference=shadow_fixture.prepare(lock,run,path)
+        reference=shadow_fixture.prepare(lock,run,path,stdlib_only)
         target=root/'sources'/lock['request']['version'];(target/'src').mkdir(parents=True)
         (target/'src/classes_atoms.src').write_bytes((gold/'src/classes_atoms.src').read_bytes())
         (target/'src/obsolete-intermediate.raw').write_bytes(b'unneeded test data\n'*70000)
@@ -56,14 +57,14 @@ def close(args,review=None,identity='closed-shadow-fixture'):
     return lifecycle.run(cap('close-shadow',{'lock':lock,'comparison':comparison,'review':review,'closure_id':identity}))
 
 
-def check():
+def check(stdlib_only=False):
     checks=[]
     def good(value,label):assert value,label;checks.append(label)
     def reject(action,label):
         try:action()
         except (ValueError,RuntimeError,OSError,KeyError,TypeError):checks.append(label);return
         raise AssertionError(label)
-    with fixture() as args:
+    with fixture(stdlib_only) as args:
         lock,root,run,target,result,comparison=args
         original=(run/'result.json').read_bytes();before={str(p):p.read_bytes() for p in target.rglob('*') if p.is_file()}
         later.verify_report(lock,target,result,comparison)
@@ -118,7 +119,7 @@ def check():
         good(completed['status']=='COMPACTED' and not (old/'src/classes_atoms.src').exists(),'actual confined compaction removes the proved archive duplicate')
         good((old/'src/obsolete-intermediate.raw').exists() and (old/'notes.txt').exists(),'lossless compaction keeps unique test intermediates and notes')
         good((run/'result.json').read_bytes()==original and (target/'src/classes_atoms.src').read_bytes()==raw,'cleanup preserves the current candidate and original pending result')
-    with fixture() as args:
+    with fixture(stdlib_only) as args:
         lock,root,run,target,result,comparison=args;final=close(args)
         good(final['closure']['review_id'] is None,'a byte-exact later comparison can close without a redundant review operation')
         with patch.object(retire,'ROOT',root):
@@ -132,7 +133,7 @@ def check():
             good(done['status']=='RETIRED_TEST_BULK' and not (old/'src/obsolete-intermediate.raw').exists(),'actual confined retirement discards unique superseded test bulk')
             good((old/'notes.txt').exists() and (target/'src/classes_atoms.src').exists(),'retirement preserves compact notes and the current inversion')
             good(not done['new_archive_created'] and not done['s3_upload'],'retirement creates no replacement archive or upload')
-    with fixture() as args:
+    with fixture(stdlib_only) as args:
         lock,root,run,target,result,comparison=args
         bad=copy.deepcopy(comparison);bad['parent_result_sha256']='0'*64;bad.pop('report_sha256');bad['report_sha256']=records.digest(bad)
         reject(lambda:close((*args[:-1],bad),identity='bad-parent-close'),'closure rejects a supplied comparison that differs from the real child')
@@ -149,7 +150,7 @@ def check():
         output.write_bytes(raw.replace(b'Alpha',b'Omega'));os.utime(output,ns=(info.st_atime_ns,info.st_mtime_ns))
         reject(lambda:records.verify_output_stamps(watched),'ctime fence rejects equal-length edits whose modification time was restored')
         output.write_bytes(raw)
-    with fixture() as args:
+    with fixture(stdlib_only) as args:
         lock,root,run,target,result,comparison=args
         # Genuine, physically verified differences require review before closing.
         different=copy.deepcopy(comparison['reference_artifact']);folder=root/'qa/later-different';folder.mkdir()
@@ -192,4 +193,7 @@ def check():
     print(json.dumps({'passed':len(checks),'checks':checks},indent=2))
 
 
-if __name__=='__main__':check()
+if __name__=='__main__':
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--stdlib-only',action='store_true',help='Use the worker plan reconstructor for confined dev fixtures; schema admission is checked locally')
+    check(parser.parse_args().stdlib_only)

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Oracle-free worker lifecycle and later comparison, with conversion mocked."""
 import copy
+import argparse
 import hashlib
 import json
 from pathlib import Path
@@ -13,7 +14,7 @@ import release_worker as worker
 import shadow_execution as shadow
 
 
-def prepare(lock,run,path):
+def prepare(lock,run,path,stdlib_only=False):
     reference=lock['manifest']['artifacts'].pop('official')
     reference['data']['file_stage_proof']={'review_status':'reviewed','review_id':'confined-late-reference-fixture',
         'basis':'Independent tiny pre-insertion golden fixture files',
@@ -22,19 +23,20 @@ def prepare(lock,run,path):
     lock['manifest']['artifacts'][lock['configuration']['environment_profile']]['data']['shadow_resource_budget']={
         'review_status':'reviewed','review_id':'tiny-shadow-fixture','basis':'Complete tiny native inputs and bounded fixture outputs',
         'output_bytes':16*1024**2,'scratch_bytes':32*1024**2}
-    lock['plan']=fixtures.nci.build_plan(lock['configuration'],lock['manifest']['artifacts'],lock['code_files'])
+    builder=fixtures.nci.rebuild_plan if stdlib_only else fixtures.nci.build_plan
+    lock['plan']=builder(lock['configuration'],lock['manifest']['artifacts'],lock['code_files'])
     fixtures.seal(lock);path.write_text(json.dumps(lock));return reference
 
 
-def check():
+def check(stdlib_only=False):
     checks=[]
     def good(value,label):assert value,label;checks.append(label)
     def reject(action,label):
         try:action()
         except (ValueError,RuntimeError,OSError,KeyError):checks.append(label);return
         raise AssertionError(label)
-    with fixtures.fixture('NCI_2027_02B','NCI_2026_12C') as (lock,root,run,path,gold):
-        reference=prepare(lock,run,path);target=root/'sources'/lock['request']['version']
+    with fixtures.fixture('NCI_2027_02B','NCI_2026_12C',stdlib_only=stdlib_only) as (lock,root,run,path,gold):
+        reference=prepare(lock,run,path,stdlib_only);target=root/'sources'/lock['request']['version']
         good(worker.verify_lock(lock)==target,'complete frozen shadow lock admits no replay/reference artifact')
         good('replay' not in lock['configuration'] and not any(x['artifact_type']=='reference-inversion' for x in lock['manifest']['artifacts'].values()),'all current official dependencies absent')
         for change,label in [(lambda m:m['artifacts'][m['configuration']['environment_profile']]['data'].pop('shadow_resource_budget'),'missing reviewed resource budget rejected'),
@@ -124,4 +126,7 @@ def check():
     print(json.dumps({'passed':len(checks),'checks':checks},indent=2))
 
 
-if __name__=='__main__':check()
+if __name__=='__main__':
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--stdlib-only',action='store_true',help='Use the worker plan reconstructor for confined dev fixtures; schema admission is checked locally')
+    check(parser.parse_args().stdlib_only)

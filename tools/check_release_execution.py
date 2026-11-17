@@ -27,7 +27,7 @@ import replay_retention as retention
 
 
 @contextmanager
-def fixture(version='NCI_2026_10D', prior='NCI_2026_08E'):
+def fixture(version='NCI_2026_10D', prior='NCI_2026_08E', stdlib_only=False):
     with tempfile.TemporaryDirectory(prefix='native-release-lifecycle-') as directory:
         meme = Path(directory).resolve();root = meme / 'inv'
         (root / 'sources').mkdir(parents=True);(root / 'qa/replay-requests').mkdir(parents=True)
@@ -39,7 +39,8 @@ def fixture(version='NCI_2026_10D', prior='NCI_2026_08E'):
             artifact['provenance']['evidence_kind'] = 'preserved'
             for file in artifact['files']:
                 path = cache / Path(file['uri']).name;path.write_bytes(raw[file['role']]);file['uri'] = path.as_uri()
-        plan = nci.build_plan(manifest['configuration'], manifest['artifacts'], code)
+        builder=nci.rebuild_plan if stdlib_only else nci.build_plan
+        plan = builder(manifest['configuration'], manifest['artifacts'], code)
         gold = meme / 'fixture-oracle';(gold / 'src').mkdir(parents=True)
         nci_fixture.outputs(plan, gold)
         reference = copy.deepcopy(manifest['artifacts']['state'])
