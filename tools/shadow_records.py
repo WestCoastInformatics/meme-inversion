@@ -131,7 +131,8 @@ def review_binding(lock,result,comparison,review):
     require(review.get('accepted') is True and review.get('production_eligible') is False and review.get('native_data_modified') is False and
             review.get('raw_comparison_changed') is False and review.get('inversion_executed') is False,'Review is unresolved or changed native data')
     choices={'exact-v1':('PASS_EXACT',None),'mth-retained-identity-v1':('PASS_WITH_VERIFIED_CORRECTIONS','MTH'),
-             'nci-reviewed-qa-v1':('PASS_WITH_REVIEWED_QA','NCI')}
+             'nci-reviewed-qa-v1':('PASS_WITH_REVIEWED_QA','NCI'),
+             'nci-content-equivalence-v1':('PASS_CONTENT_EQUIVALENT','NCI')}
     require(review.get('policy') in choices,'Unknown shadow review policy')
     status,source=choices[review['policy']]
     require(review['status']==status and source in (None,lock['request']['source']),'Review policy/verdict/source differs')
@@ -140,11 +141,41 @@ def review_binding(lock,result,comparison,review):
         proof=review['proof']
         require(proof.get('lock_sha256')==lock['lock_sha256'] and proof.get('raw_result_content_sha256')==digest(result) and
                 proof.get('scratch_removed') is True and proof.get('native_data_modified') is False,'Incomplete source review proof')
-        if source=='MTH':require(proof.get('every_difference_explained') is True and proof.get('acceptance_changed') is False,'Incomplete native-derived correction proof')
+        if review['policy']=='nci-content-equivalence-v1':
+            require(proof.get('artifact_type')=='ncimeta-native-nci-equivalence-proof' and proof.get('passed') is True and
+                    (proof.get('source'),proof.get('version'),proof.get('run_id'))==
+                    ('NCI',lock['configuration']['version'],lock['run_id']) and
+                    proof.get('every_difference_explained') is True and proof.get('input_validation',{}).get('passed') is True and
+                    proof.get('output_validation',{}).get('passed') is True and
+                    proof.get('generated_id_reference_safety',{}).get('passed') is True and
+                    proof.get('qa_adjustment_applied') is False and proof.get('scratch_created') is False and
+                    proof.get('raw_comparison_changed') is False and proof.get('acceptance_changed') is False and
+                    proof.get('late_comparison_content_sha256')==digest(comparison) and
+                    proof.get('reference_artifact_sha256')==comparison['reference_artifact_sha256'] and
+                    review.get('accepted_output_stage')=='raw-inversion-src' and 'qa_decision' not in review,
+                    'Incomplete unchanged-output NCIt equivalence proof')
+            compared=proof['comparison'];files=comparison['comparison']['files']
+            require(set(compared)==set(files)=={'src/classes_atoms.src','src/relationships.src','src/mergefacts.src',
+                                               'src/attributes.src','src/contexts.src'},'Incomplete NCIt equivalence output scope')
+            for role,item in files.items():
+                require(all({key:compared[role][side][key] for key in ('sha256','bytes')}==item[side]
+                            for side in ('candidate','reference')) and
+                        compared[role]['ordered_bytes_equal'] is item['exact_match'],
+                        'NCIt proof output identity differs from the later comparison')
+            require(all(compared[role]['ordered_bytes_equal'] is True for role in
+                        ('src/classes_atoms.src','src/relationships.src','src/mergefacts.src')) and
+                    compared['src/contexts.src']['full_row_multiset']['equal_preserving_all_row_bytes_and_multiplicity'] is True,
+                    'NCIt exact files or complete context rows differ')
+            attrs=compared['src/attributes.src']['attribute_views']
+            require(attrs['all_rows_dropping_only_generated_id']['equal_preserving_all_row_bytes_and_multiplicity'] is True and
+                    attrs['positive_unique_ids_and_digests_valid_on_both_sides'] is True and
+                    attrs['same_generated_identifier_set'] is True and attrs['non_context_full_rows_ordered_equal'] is True,
+                    'NCIt attribute equivalence contract differs')
+        elif source=='MTH':require(proof.get('every_difference_explained') is True and proof.get('acceptance_changed') is False,'Incomplete native-derived correction proof')
         else:require(proof.get('passed') is True and proof.get('post_qa_validation',{}).get('passed') is True and
                      review.get('accepted_output_stage')=='temporary-post-inversion-QA-view' and review.get('persistent_application_authorized') is False,
                      'Incomplete disposable QA-view proof')
-        if source=='NCI':
+        if review['policy']=='nci-reviewed-qa-v1':
             decision=review.get('qa_decision')
             require(isinstance(decision,dict) and digest(decision)==proof.get('decision_sha256') and
                     decision.get('lock_sha256')==lock['lock_sha256'] and decision.get('review_status')=='reviewed' and

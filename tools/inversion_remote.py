@@ -238,7 +238,7 @@ def main():
     discovery.add_argument('--output', required=True)
     acceptance = commands.add_parser('review-native', help='Publish a separate acceptance review of completed dev output')
     acceptance.add_argument('lock')
-    acceptance.add_argument('--policy', choices=('exact-v1','mth-retained-identity-v1','nci-reviewed-qa-v1'), required=True)
+    acceptance.add_argument('--policy', choices=('exact-v1','mth-retained-identity-v1','nci-reviewed-qa-v1','nci-content-equivalence-v1'), required=True)
     acceptance.add_argument('--qa-decision')
     acceptance.add_argument('--comparison',help='Later verified official comparison for a shadow request')
     acceptance.add_argument('--diagnostic')

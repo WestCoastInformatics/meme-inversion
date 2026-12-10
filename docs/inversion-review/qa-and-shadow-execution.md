@@ -74,6 +74,10 @@ MTH's policy derives the complete bounded correction proof from native data, gen
 
 Review verifies the actual server comparison child, official bytes, current outputs, code/input/runtime identities and planned links. It saves a separate review; the original shadow result and its validation finding remain unchanged. NCIt's acceptance still covers only a temporary QA view, with no persistent raw rewrite or insertion eligibility.
 
+For NCIt results that need no QA adjustment, use `--policy nci-content-equivalence-v1` without `--qa-decision` or a saved diagnostic. This policy requires clean raw validation and a fresh complete proof: classes, relationships and merge facts must be byte-exact; contexts must preserve every complete row and duplicate count; attributes may differ only in generated column-zero IDs and context ordering. Both sides must have the same positive unique attribute-ID set, valid value digests and exact ordered non-CONTEXT records. Complete endpoint inventories must exclude generated-ID references. Every other difference blocks acceptance.
+
+The verifier reopens all five candidate/reference outputs, the entire compressed archive, publisher inputs and preparation metadata. It creates no scratch data or QA view and modifies no files. The separate verdict is `PASS_CONTENT_EQUIVALENT`, scoped to `raw-inversion-src`; it preserves the original strict difference result. The same policy supports a historical native lock or a shadow lock with its separately verified later comparison. It grants no production or insertion eligibility and does not resolve source-representation decisions such as an unmapped publisher subsource.
+
 ## Close the test and plan cleanup
 
 ```sh

@@ -11,6 +11,7 @@ POLICIES = {
     'exact-v1': {'source':None, 'method':'exact'},
     'mth-retained-identity-v1': {'source':'MTH', 'method':'native-derived-retained-identity'},
     'nci-reviewed-qa-v1': {'source':'NCI','method':'reviewed-exact-row-qa-view'},
+    'nci-content-equivalence-v1': {'source':'NCI','method':'complete-content-and-generated-id-proof'},
 }
 
 
@@ -89,6 +90,25 @@ def evaluate(lock, target, result, policy, diagnostic=None, scratch_parent=None,
         require(proof['every_difference_explained'] and proof['scratch_removed'] and not proof['acceptance_changed'] and
                 not proof['native_data_modified'], 'Incomplete correction proof')
         review.update(status='PASS_WITH_VERIFIED_CORRECTIONS',accepted=True,proof=proof)
+    elif policy=='nci-content-equivalence-v1':
+        require(lock['source_profile']=='nci-publisher-inputs-v1' and qa_decision is None and diagnostic is None,
+                'NCIt content equivalence requires a fresh proof without a QA decision or saved diagnostic')
+        from verify_native_nci_equivalence import verify
+        proof=verify(lock,target,result,progress=progress,late_comparison=late_comparison)
+        require(proof['artifact_type']=='ncimeta-native-nci-equivalence-proof' and
+                (proof['source'],proof['version'],proof['run_id'],proof['lock_sha256'])==
+                (config['source'],config['version'],lock['run_id'],lock['lock_sha256']) and
+                proof['raw_result_content_sha256']==manifests.digest(result) and
+                proof['reference_artifact_sha256']==manifests.digest(reference) and
+                proof['late_comparison_content_sha256']==(manifests.digest(late_comparison) if late_comparison is not None else None) and
+                proof['passed'] and proof['every_difference_explained'] and
+                proof['input_validation']['passed'] and proof['output_validation']['passed'] and
+                proof['generated_id_reference_safety']['passed'] and not proof['qa_adjustment_applied'] and
+                not proof['scratch_created'] and proof['scratch_removed'] and
+                not proof['native_data_modified'] and not proof['raw_comparison_changed'] and not proof['acceptance_changed'],
+                'Incomplete NCIt content equivalence proof')
+        review.update(status='PASS_CONTENT_EQUIVALENT',accepted=True,proof=proof,
+                      accepted_output_stage='raw-inversion-src')
     else:
         require(lock['source_profile']=='nci-publisher-inputs-v1' and qa_decision is not None and scratch_parent is not None,
                 'Reviewed exact NCIt QA decision and external temporary workspace required')

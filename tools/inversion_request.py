@@ -308,7 +308,7 @@ def main():
     review.add_argument('lock')
     review.add_argument('--result', required=True)
     review.add_argument('--target', required=True)
-    review.add_argument('--policy', choices=('exact-v1','mth-retained-identity-v1','nci-reviewed-qa-v1'), required=True)
+    review.add_argument('--policy', choices=('exact-v1','mth-retained-identity-v1','nci-reviewed-qa-v1','nci-content-equivalence-v1'), required=True)
     review.add_argument('--qa-decision')
     review.add_argument('--comparison',help='Later verified comparison receipt for a shadow request')
     review.add_argument('--diagnostic')
