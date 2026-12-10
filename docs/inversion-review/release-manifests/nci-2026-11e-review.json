@@ -1,0 +1,371 @@
+{
+  "schema_version": 1,
+  "source": "NCI",
+  "version": "NCI_2026_11E",
+  "review_status": "PREPARATION_REVIEWED_WITH_EXACT_HISTORICAL_FINDING",
+  "review_scope": "Independent input/preparation review only. Subsequent full dev execution and acceptance completed separately; see coordinator_followup.execution_result.",
+  "execution_authorized_by_this_record": false,
+  "production_eligible": false,
+  "insertion_authorized": false,
+  "archive": {
+    "sha256": "3a5a1f79ab6b6e4551861a55e2bc1a0fe79bb4fba44c56b174b86424c805c4bc",
+    "bytes": 547174399,
+    "members": 104
+  },
+  "native_inputs": {
+    "annotationDeclaration": {
+      "archive_member": "NCI_2026_11E/orig/fromprovider/annotationDeclaration-20261201.txt",
+      "sha256": "340973f5f9a7ed160c4a9901871ba5fb5db3167c6d3c9a2ef619596d85aaafda",
+      "bytes": 8502,
+      "rows": 289
+    },
+    "objectDeclaration": {
+      "archive_member": "NCI_2026_11E/orig/fromprovider/objectDeclaration-20261201.txt",
+      "sha256": "0c889485cb88fce7f66ad5fcb8163e23ef7e2a3de0477d4f641b5896167b375b",
+      "bytes": 4934,
+      "rows": 97
+    },
+    "classDeclaration": {
+      "archive_member": "NCI_2026_11E/orig/fromprovider/classDeclaration-20261201.txt",
+      "sha256": "45d2d181d7dff8c9575b90eec7710c0b6ce4221077a704fc06e9602b74827360",
+      "bytes": 157462880,
+      "rows": 3089933
+    },
+    "relations": {
+      "archive_member": "NCI_2026_11E/orig/fromprovider/relations-20261201.txt",
+      "sha256": "29ed990583f986669df7f45c65e240e864884265f7db5bdebd8015ea5d89893b",
+      "bytes": 14731328,
+      "rows": 734842
+    },
+    "hierarchy": {
+      "archive_member": "NCI_2026_11E/orig/fromprovider/hierarchy-20261201.txt",
+      "sha256": "640faff3d30f8ac55fa20587a13534a6be819a13296f9ddf707bfc7a75b44225",
+      "bytes": 3601861,
+      "rows": 244527
+    }
+  },
+  "verified_small_captures": {
+    "NCI_2026_11E/bin/invert.log": {
+      "sha256": "08da5c5d75efe8e394267ef8cd230d7681c3d3ffe101206d8e30b2bac5038084",
+      "bytes": 11457,
+      "rows": 282
+    },
+    "NCI_2026_11E/bin/delete_dup_tref_lines.pl": {
+      "sha256": "2b12117a7276122c25e0042c8a6abdb1b3e5ebdeffaef1f05ce85ca998c6d272",
+      "bytes": 1487,
+      "rows": 65
+    },
+    "NCI_2026_11E/bin/invert_NCI.pl": {
+      "sha256": "3c27f57f56f1eea50e03617d1d663c45b16fb0b3d0ecb651c63329c3bec5f2ad",
+      "bytes": 40151,
+      "rows": 1181
+    },
+    "NCI_2026_11E/bin/create_rolegroups.pl": {
+      "sha256": "2caf33bc6066bc19f9e50ebb6a50a432cb6ae67f7f00cc94efe9b596db22edad",
+      "bytes": 657,
+      "rows": 33
+    },
+    "NCI_2026_11E/bin/create_tref.pl": {
+      "sha256": "73bc64e8db56891549acec9a7d711a5b0bc2469a6e6ae08be0f9eb0d24fdce3f",
+      "bytes": 4927,
+      "rows": 180
+    },
+    "NCI_2026_11E/etc/qa/invert_NCI_2026_11E.log": {
+      "sha256": "cf7a9e1fd61e00c3e07fc7c9130ac564c45895e16c16ec0f4d778408f95a6753",
+      "bytes": 1099,
+      "rows": 34
+    },
+    "NCI_2026_11E/etc/qa/Qa_NCI_2026_11E.log": {
+      "sha256": "33b9e1fce7172decad8b0f521f66e85d1f97ff23ec8f6c65314fedfc006e977f",
+      "bytes": 7536,
+      "rows": 164
+    },
+    "NCI_2026_11E/etc/qa/Forbidden_classes.txt": {
+      "sha256": "7737c3796c83071befcdd17ac016a4eb6b22ae55646bbf51c5cf73e5d89d35e0",
+      "bytes": 175,
+      "rows": 4
+    },
+    "NCI_2026_11E/etc/qa/Forbidden_attr.txt": {
+      "sha256": "d5ebc0c05584c2f449ba98c1f613194efed2b4166072cfa1e15cca0aa3ca6a91",
+      "bytes": 172,
+      "rows": 4
+    },
+    "NCI_2026_11E/etc/qa/QaReport.NCI_2026_11E.txt": {
+      "sha256": "32f3ec52a013f28146168343f995f43aab1ec4d43e5772d96e4fefbfb18a762f",
+      "bytes": 77876,
+      "rows": 2396
+    },
+    "NCI_2026_11E/etc/qa/QaReport.NCI_2026_11E.txt.err": {
+      "sha256": "cce966453f7ec4c88b887bbb2daf197ad44faf9eb4ad3eb00f821694d4657481",
+      "bytes": 7445,
+      "rows": 246
+    },
+    "NCI_2026_11E/etc/qa/conservation.txt": {
+      "sha256": "35bfe5c74c1124c5d7873e4509df57e262ab2406d412a5964ff5efe7a0504ba9",
+      "bytes": 26248,
+      "rows": 679
+    },
+    "NCI_2026_11E/etc/nci.cfg": {
+      "sha256": "6d2c32d477b9438a1169f0b9de06f666b150bfde5860bb747c2ecbed113e33c9",
+      "bytes": 11731,
+      "rows": 379
+    },
+    "NCI_2026_11E/src/termgroups.src": {
+      "sha256": "b1eb4d3c2604de0beda728b9d20f412b74503d5e065170355154e15cfb8cfde1",
+      "bytes": 6035,
+      "rows": 130
+    },
+    "NCI_2026_11E/src/sources.src": {
+      "sha256": "191d04e24808f016201d9fa32969d86e9b3d710e072c9d8dd40812c36045fb8f",
+      "bytes": 44612,
+      "rows": 60
+    }
+  },
+  "replacement_baseline": {
+    "source": "NCI",
+    "version": "NCI_2026_10D",
+    "basis": {
+      "archive_member": "NCI_2026_11E/src/sources.src",
+      "sha256": "191d04e24808f016201d9fa32969d86e9b3d710e072c9d8dd40812c36045fb8f",
+      "row": 1,
+      "field": "low_source",
+      "value": "NCI_2026_10D"
+    },
+    "calendar_arithmetic_used": false
+  },
+  "metadata_model": {
+    "sources": 60,
+    "termgroups": 130,
+    "rendered_sources_exact_to_preserved_metadata": true,
+    "rendered_termgroups_exact_to_preserved_metadata": true,
+    "base_catalog_sha256": "2981f620511d64a23a319109d00cf2535e3b2fc8111a3d7b6f4009e42db80e5e",
+    "changed_catalog_fields": [
+      "sources[0].citation: October 2026 -> November 2026"
+    ],
+    "native_vocabulary_changes": {
+      "source_tty_pairs": [],
+      "primary_properties": [],
+      "labels": [],
+      "relationship_roles": []
+    }
+  },
+  "optional_additions": {
+    "new_subsources": [],
+    "new_termgroups": [],
+    "property_updates": {},
+    "basis": {
+      "archive_member": "NCI_2026_11E/bin/invert_NCI.pl",
+      "sha256": "3c27f57f56f1eea50e03617d1d663c45b16fb0b3d0ecb651c63329c3bec5f2ad",
+      "call_line": 202,
+      "call_text": "  #&processSubsourceAtoms;",
+      "conclusion": "Invocation disabled. Stale BLOODPAC function body is not evidence of a new November root. BLOODPAC source and PT/SY metadata rank to their existing October identities."
+    },
+    "generated_root_bytes": 0,
+    "generated_termgroup_token_bytes": 0
+  },
+  "representation_review": {
+    "observed_publisher_source_tty_pairs": 126,
+    "observed_primary_properties": 107,
+    "observed_qualifier_properties": 15,
+    "observed_labels": 242,
+    "observed_relationship_roles": 95,
+    "mapping_relations": {
+      "Has Synonym": 23255,
+      "Related To": 7823,
+      "Broader Than": 395,
+      "Narrower Than": 257
+    },
+    "all_observed_mapped_pairs_defined_except": [
+      {
+        "source": "CTCAE 6.0",
+        "tty": "PT",
+        "rows": 4111
+      }
+    ]
+  },
+  "historical_findings": [
+    {
+      "kind": "unmapped-publisher-source",
+      "identifier": "CTCAE 6.0",
+      "reason": "The exact preserved November configuration lacks a CTCAE 6.0 source mapping despite 4111 native PT rows. Preserve this existing behavior only for this hash-bound retrospective dev comparison. This is an observed historical compatibility finding, not approval of omission, a new mapping, production eligibility or insertion.",
+      "version": "NCI_2026_11E",
+      "native_sha256": {
+        "annotationDeclaration-20261201.txt": "340973f5f9a7ed160c4a9901871ba5fb5db3167c6d3c9a2ef619596d85aaafda",
+        "objectDeclaration-20261201.txt": "0c889485cb88fce7f66ad5fcb8163e23ef7e2a3de0477d4f641b5896167b375b",
+        "classDeclaration-20261201.txt": "45d2d181d7dff8c9575b90eec7710c0b6ce4221077a704fc06e9602b74827360",
+        "relations-20261201.txt": "29ed990583f986669df7f45c65e240e864884265f7db5bdebd8015ea5d89893b",
+        "hierarchy-20261201.txt": "640faff3d30f8ac55fa20587a13534a6be819a13296f9ddf707bfc7a75b44225"
+      }
+    }
+  ],
+  "saved_identity": {
+    "root_atom_id": 31926003,
+    "root_code": "V-NCI",
+    "root_name": "National Cancer Institute Thesaurus",
+    "basis": "Exact preserved nci.cfg consumed as a historical input; no live database query or assertion that this is the current installed root."
+  },
+  "ranking_review": {
+    "source_external_targets": 60,
+    "termgroup_external_targets": 130,
+    "all_targets_are_corresponding_explicit_october_identity": true,
+    "current_cross_source_ranking_targets": [],
+    "november_unverified_termgroup_ranking_exception_required": false,
+    "installed_database_state_verified": false,
+    "basis": "Preserved metadata consistently targets each corresponding October source or termgroup identity; no October first-release BLOODPAC-to-CELLOSAURUS ranking is carried into November. This is metadata coherence, not live database verification."
+  },
+  "qa_observations": {
+    "archive_member": "NCI_2026_11E/etc/qa/QaReport.NCI_2026_11E.txt.err",
+    "sha256": "cce966453f7ec4c88b887bbb2daf197ad44faf9eb4ad3eb00f821694d4657481",
+    "source_specific_atom_findings": [
+      {
+        "line": 120,
+        "text": "\t****ERR:  EValPat_782607058_3 => FDA_2026_11E/"
+      },
+      {
+        "line": 138,
+        "text": "\t****ERR: VUndefinedTG_782607058 => FDA_2026_11E/"
+      },
+      {
+        "line": 139,
+        "text": "\t****ERR: VUndefinedTTY_782607058 => "
+      }
+    ],
+    "dicom_undefined_termgroup_finding_present": false,
+    "inferred_manual_actor_confirmed": false,
+    "qa_edit_approved_by_this_record": false,
+    "scope": "Archived QA is diagnostic evidence only. Earlier August QA decisions and source-atom IDs do not authorize November changes. Additional archived QA findings remain unchanged and are not waived."
+  },
+  "limits": [
+    "No completed classes_atoms.src, attributes.src, relationships.src, mergefacts.src or contexts.src content was used to derive source mappings, root state, additions, allocation bounds or constructor policy.",
+    "Preserved sources.src, termgroups.src and nci.cfg are preparation inputs in this profile; this does not establish end-to-end regeneration of those inputs from a live database or Git policy.",
+    "This is a retrospective archived-release replay with an already known official reference; no predictive-blindness claim is made.",
+    "A production release requires an explicit CTCAE 6.0 representation decision and verified installed root/ranking/allocation state."
+  ],
+  "verification": {
+    "source_plan_schema": "PASS: independently checked with the existing pinned jsonschema environment; curator and executable-plan resolution pass",
+    "typed_source_plan_generation": "PASS",
+    "metadata_render_exact": "PASS",
+    "small_capture_hash_and_size_checks": 15,
+    "native_vocabulary_catalog_comparison": "PASS",
+    "source_mapping_coverage": "125 of 126 native source/TTY pairs defined; exact CTCAE 6.0/PT 4111-row finding remains",
+    "source_output_generation_run": false,
+    "scope_at_independent_input_review": "The source_output_generation_run=false fact describes the independent preparation review, before the separately recorded full conversion."
+  },
+  "coordinator_followup": {
+    "independent_input_review_file_sha256": "9378cd090edf31e6cf9b445b9c2b9a32c4554524701c40fb6db530e6b570c5c7",
+    "manifest_admitted": true,
+    "native_lock_sha256": "ac2079a6324835da64c538409e12bc7e68cc62af3564882be6e2a3f882a42ecd",
+    "apparatus_ref": "640411bed9159abfc201ede72cccf2c59b183947",
+    "engine_ref": "2e77f7b9fce17e71ead1ec719e36428684e34922",
+    "physical_constructor_files_verified": 8,
+    "archived_script_compatibility": [
+      {
+        "file": "invert_NCI.pl",
+        "production_october_sha256": "7104befd5e16f8b92f2a34209e23b1fac3698e579c06417d63c46760f0b5355a",
+        "november_sha256": "3c27f57f56f1eea50e03617d1d663c45b16fb0b3d0ecb651c63329c3bec5f2ad",
+        "equal_after_explicit_known_changes": true,
+        "allowed_changes": [
+          "native-export filename date literals",
+          "optional subsource call toggle",
+          "previously reviewed explicit PT reset field"
+        ]
+      },
+      {
+        "file": "create_rolegroups.pl",
+        "production_october_sha256": "fe043606aff626e87d87bfd72885435b732ed60cd8e69e84595909d344719ecb",
+        "november_sha256": "2caf33bc6066bc19f9e50ebb6a50a432cb6ae67f7f00cc94efe9b596db22edad",
+        "equal_after_explicit_known_changes": true,
+        "allowed_changes": [
+          "native-export filename date literals"
+        ]
+      },
+      {
+        "file": "create_tref.pl",
+        "production_october_sha256": "929230080198176550bf940451eec6ab8217feab6ad2f9ac1a9c8821213f8362",
+        "november_sha256": "73bc64e8db56891549acec9a7d711a5b0bc2469a6e6ae08be0f9eb0d24fdce3f",
+        "equal_after_explicit_known_changes": true,
+        "allowed_changes": [
+          "native-export filename date literals"
+        ]
+      },
+      {
+        "file": "delete_dup_tref_lines.pl",
+        "production_october_sha256": "2b12117a7276122c25e0042c8a6abdb1b3e5ebdeffaef1f05ce85ca998c6d272",
+        "november_sha256": "2b12117a7276122c25e0042c8a6abdb1b3e5ebdeffaef1f05ce85ca998c6d272",
+        "equal_after_explicit_known_changes": true,
+        "allowed_changes": [
+          "native-export filename date literals"
+        ]
+      }
+    ],
+    "native_generated_tref_files": {
+      "files": {
+        "MRCONSO.TREF": {
+          "candidate": {
+            "sha256": "31c4e759a1d4c4a0ebeb8235fcd620ed527ae16204776c1368d341b6f61f0395",
+            "bytes": 37796674
+          },
+          "reference": {
+            "sha256": "31c4e759a1d4c4a0ebeb8235fcd620ed527ae16204776c1368d341b6f61f0395",
+            "bytes": 37796674
+          },
+          "exact_match": true
+        },
+        "MRREL.TREF": {
+          "candidate": {
+            "sha256": "26aa6a7005b84fc67554e804192f474082d26ec7b50a77a21218b4de4bc9998e",
+            "bytes": 81555081
+          },
+          "reference": {
+            "sha256": "26aa6a7005b84fc67554e804192f474082d26ec7b50a77a21218b4de4bc9998e",
+            "bytes": 81555081
+          },
+          "exact_match": true
+        },
+        "MRSAT.TREF": {
+          "candidate": {
+            "sha256": "5d62d0e7e79cabc4f073937123528f14f3ee5836e43119e7bdd19ad06db713ca",
+            "bytes": 102644737
+          },
+          "reference": {
+            "sha256": "5d62d0e7e79cabc4f073937123528f14f3ee5836e43119e7bdd19ad06db713ca",
+            "bytes": 102644737
+          },
+          "exact_match": true
+        }
+      },
+      "all_exact": true,
+      "scope": "Read-only verification of newly generated TREF files against the independently hashed official archive; no candidate files rewritten."
+    },
+    "official_structural_validation": {
+      "passed": true,
+      "files": 5,
+      "temporary_reference_view_removed": true,
+      "current_atom_ids": 804760,
+      "scope": "Structure/IDs/digests/typed current references and declared termgroups; no complete domain-validation claim."
+    },
+    "FDA_trace": {
+      "source_atom_id": "782607058",
+      "source_cui": "C1000",
+      "atom": "AMPHIREGULIN",
+      "native_term_type": "PT",
+      "prepared_token": "FDAPT",
+      "official_termgroup": "FDA_2026_11E/PT",
+      "fresh_partial_atom_matches_official": true,
+      "explanation": "Native value is PT. Archived converter omits the explicit PT assignment already fixed in the pinned Git engine; archived QA empty-TTY observation does not prove native data has a blank TTY.",
+      "complete_class_file_matches_official": true
+    },
+    "execution_result": {
+      "record": "../nci-2026-11e-native-results-20261209.json",
+      "status": "PASS_CONTENT_EQUIVALENT",
+      "run_id": "native-nci-2026-11e-20261209",
+      "completed_on_meme_dev": true,
+      "candidate_and_official_structural_validation_passed": true,
+      "raw_comparison_preserved": "DIFFERENCES_REQUIRE_REVIEW",
+      "all_differences_freshly_explained": true,
+      "qa_adjustment_applied": false,
+      "CTCAE6_representation_decision_resolved": false,
+      "production_eligible": false
+    }
+  }
+}

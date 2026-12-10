@@ -1,0 +1,436 @@
+{
+  "schema_version": 1,
+  "source": "NCI",
+  "version": "NCI_2026_11E",
+  "status": "PASS_CONTENT_EQUIVALENT",
+  "accepted_scope": "Preserved-input dev conversion reproducibility only",
+  "host": "ncias-d3777-c (meme-dev)",
+  "account": "tomcata",
+  "run_id": "native-nci-2026-11e-20261209",
+  "purpose": "historical-replay",
+  "started_at": "2026-12-09T23:30:21.568711+00:00",
+  "completed_at": "2026-12-10T00:10:34.491563+00:00",
+  "local_completion_date": "2026-12-09 America/Los_Angeles",
+  "manifest": "release-manifests/nci-2026-11e.json",
+  "preparation_review": "release-manifests/nci-2026-11e-review.json",
+  "lock_sha256": "ac2079a6324835da64c538409e12bc7e68cc62af3564882be6e2a3f882a42ecd",
+  "manifest_sha256": "01f92d1b78180a8e917430860e7d3ea806a4d57608b5c5721f3f41290f07d135",
+  "conversion_apparatus_ref": "640411bed9159abfc201ede72cccf2c59b183947",
+  "review_apparatus_ref": "f8bf3e353baaae91f1d950d76d368d8f80b680c8",
+  "engine_ref": "2e77f7b9fce17e71ead1ec719e36428684e34922",
+  "source_package": "engines/nci",
+  "engine_changed_for_this_release": false,
+  "replacement_baseline": {
+    "source": "NCI",
+    "version": "NCI_2026_10D"
+  },
+  "predecessor_selected_by_calendar_arithmetic": false,
+  "native_input_date": "20261201",
+  "constructor_scope": {
+    "fresh_native_inversion": true,
+    "native_publisher_files": 5,
+    "preserved_preparation_files": [
+      "sources.src",
+      "termgroups.src",
+      "nci.cfg"
+    ],
+    "official_core_outputs_used_as_inputs": false,
+    "archived_executables_used": false,
+    "live_database_queries": false,
+    "metadata_regenerated_from_live_database": false,
+    "optional_new_subsources": [],
+    "optional_new_termgroups": []
+  },
+  "reference": {
+    "bucket": "nci-evs-meme",
+    "key": "inv/sources/NCI_2026_11E.tgz",
+    "archive_sha256": "3a5a1f79ab6b6e4551861a55e2bc1a0fe79bb4fba44c56b174b86424c805c4bc",
+    "archive_bytes": 547174399,
+    "reference_stage": "inversion-src",
+    "member_scope": "src/ only; insert/ not used",
+    "attribute_member": "NCI_2026_11E/src/attributes.src",
+    "attributes_orig_present": false,
+    "whole_compressed_archive_verified": true
+  },
+  "files": {
+    "src/classes_atoms.src": {
+      "candidate": {
+        "sha256": "f9dc67a028c6ed9166f35a9457b57ca94cd24032e50d57b1f061feca20d1e531",
+        "bytes": 86989843
+      },
+      "reference": {
+        "sha256": "f9dc67a028c6ed9166f35a9457b57ca94cd24032e50d57b1f061feca20d1e531",
+        "bytes": 86989843
+      },
+      "exact_match": true,
+      "rows": 804760,
+      "classification": "BYTE_EXACT"
+    },
+    "src/attributes.src": {
+      "candidate": {
+        "sha256": "0f141fecb594551d581534f663d50a59dda7dd6f3a0c31130962fb2ec52197f3",
+        "bytes": 306722344
+      },
+      "reference": {
+        "sha256": "e98423dc2a84956b2bd6d3c4611d25254e3cf4ed3a6c8272d35fab0169881477",
+        "bytes": 306722344
+      },
+      "exact_match": false,
+      "rows": 1267081,
+      "classification": "GENERATED_ID_AND_CONTEXT_ORDER_EQUIVALENT"
+    },
+    "src/relationships.src": {
+      "candidate": {
+        "sha256": "2c3ca562c7366d8f35a5e51b869f1b2ad33731d4d3192806cfc35cc810bdc866",
+        "bytes": 169585746
+      },
+      "reference": {
+        "sha256": "2c3ca562c7366d8f35a5e51b869f1b2ad33731d4d3192806cfc35cc810bdc866",
+        "bytes": 169585746
+      },
+      "exact_match": true,
+      "rows": 1230203,
+      "classification": "BYTE_EXACT"
+    },
+    "src/mergefacts.src": {
+      "candidate": {
+        "sha256": "b26543184467b2ff64a19c142630639e39176cf60edbeb20f82358593b9203f3",
+        "bytes": 44726145
+      },
+      "reference": {
+        "sha256": "b26543184467b2ff64a19c142630639e39176cf60edbeb20f82358593b9203f3",
+        "bytes": 44726145
+      },
+      "exact_match": true,
+      "rows": 596355,
+      "classification": "BYTE_EXACT"
+    },
+    "src/contexts.src": {
+      "candidate": {
+        "sha256": "7e2790c53707d53469c1433587bba2d6b41b66b202087d85cba053090d6cb2b0",
+        "bytes": 271458252
+      },
+      "reference": {
+        "sha256": "c40a746ff83f5fea10c47c7a94a5eef0f9ea8e78dc1d3123a95e28649cf2928a",
+        "bytes": 271458252
+      },
+      "exact_match": false,
+      "rows": 1188481,
+      "classification": "COMPLETE_ROW_MULTISET_EXACT_ORDER_DIFFERS"
+    }
+  },
+  "native_generated_tref_comparison": {
+    "MRCONSO.TREF": {
+      "candidate": {
+        "sha256": "31c4e759a1d4c4a0ebeb8235fcd620ed527ae16204776c1368d341b6f61f0395",
+        "bytes": 37796674
+      },
+      "reference": {
+        "sha256": "31c4e759a1d4c4a0ebeb8235fcd620ed527ae16204776c1368d341b6f61f0395",
+        "bytes": 37796674
+      },
+      "exact_match": true
+    },
+    "MRREL.TREF": {
+      "candidate": {
+        "sha256": "26aa6a7005b84fc67554e804192f474082d26ec7b50a77a21218b4de4bc9998e",
+        "bytes": 81555081
+      },
+      "reference": {
+        "sha256": "26aa6a7005b84fc67554e804192f474082d26ec7b50a77a21218b4de4bc9998e",
+        "bytes": 81555081
+      },
+      "exact_match": true
+    },
+    "MRSAT.TREF": {
+      "candidate": {
+        "sha256": "5d62d0e7e79cabc4f073937123528f14f3ee5836e43119e7bdd19ad06db713ca",
+        "bytes": 102644737
+      },
+      "reference": {
+        "sha256": "5d62d0e7e79cabc4f073937123528f14f3ee5836e43119e7bdd19ad06db713ca",
+        "bytes": 102644737
+      },
+      "exact_match": true
+    }
+  },
+  "fresh_candidate_validation": {
+    "passed": true,
+    "issues": [],
+    "structure": {
+      "atom_ids": {
+        "unique": 804760,
+        "duplicates": 0,
+        "minimum": 782398593,
+        "maximum": 783203352
+      },
+      "external_root_atom_id": 31926003,
+      "files": {
+        "classes_atoms.src": {
+          "rows": 804760,
+          "field_counts": {
+            "15": 804760
+          },
+          "invalid_utf8_rows": 0,
+          "missing_final_newline_rows": 0,
+          "nul_rows": 0,
+          "nonempty_trailing_field_rows": 0,
+          "attribute_digest_mismatches": 0,
+          "identifier_types": {},
+          "unresolved_src_atom_references": 0,
+          "unresolved_reference_samples": []
+        },
+        "attributes.src": {
+          "rows": 1267081,
+          "field_counts": {
+            "15": 1267081
+          },
+          "invalid_utf8_rows": 0,
+          "missing_final_newline_rows": 0,
+          "nul_rows": 0,
+          "nonempty_trailing_field_rows": 0,
+          "attribute_digest_mismatches": 0,
+          "identifier_types": {
+            "SRC_ATOM_ID": 470184,
+            "SOURCE_CUI": 796897
+          },
+          "unresolved_src_atom_references": 0,
+          "unresolved_reference_samples": []
+        },
+        "relationships.src": {
+          "rows": 1230203,
+          "field_counts": {
+            "19": 1230203
+          },
+          "invalid_utf8_rows": 0,
+          "missing_final_newline_rows": 0,
+          "nul_rows": 0,
+          "nonempty_trailing_field_rows": 0,
+          "attribute_digest_mismatches": 0,
+          "identifier_types": {
+            "CODE_SOURCE": 120,
+            "SOURCE_CUI": 2460286
+          },
+          "unresolved_src_atom_references": 0,
+          "unresolved_reference_samples": []
+        },
+        "mergefacts.src": {
+          "rows": 596355,
+          "field_counts": {
+            "13": 596355
+          },
+          "invalid_utf8_rows": 0,
+          "missing_final_newline_rows": 0,
+          "nul_rows": 0,
+          "nonempty_trailing_field_rows": 0,
+          "attribute_digest_mismatches": 0,
+          "identifier_types": {
+            "SRC_ATOM_ID": 1192710
+          },
+          "unresolved_src_atom_references": 0,
+          "unresolved_reference_samples": []
+        },
+        "contexts.src": {
+          "rows": 1188481,
+          "field_counts": {
+            "18": 1188481
+          },
+          "invalid_utf8_rows": 0,
+          "missing_final_newline_rows": 0,
+          "nul_rows": 0,
+          "nonempty_trailing_field_rows": 0,
+          "attribute_digest_mismatches": 0,
+          "identifier_types": {
+            "SOURCE_CUI": 2376944,
+            "SRC_ATOM_ID": 14934729
+          },
+          "unresolved_src_atom_references": 0,
+          "unresolved_reference_samples": []
+        }
+      },
+      "termgroup_validation": {
+        "enabled": true,
+        "unknown_termgroups": {},
+        "passed": true,
+        "framework_termgroups": [
+          "SRC/RAB",
+          "SRC/RPT",
+          "SRC/SSN",
+          "SRC/VAB",
+          "SRC/VPT"
+        ],
+        "framework_evidence": "Pinned INV/lib/QaTGs.pm:402-409"
+      },
+      "checks_passed": true,
+      "scope": "Structure, attribute value digests, current SRC_ATOM_ID references, optional declared/framework termgroups; not complete domain validation"
+    }
+  },
+  "independent_official_validation": {
+    "passed": true,
+    "temporary_reference_view_removed": true,
+    "scope": "Complete five-core structure, identities, digests, typed current references and declared termgroups."
+  },
+  "equivalence_contract": {
+    "policy": "nci-content-equivalence-v1",
+    "classes_relationships_mergefacts_ordered_byte_exact": true,
+    "contexts_every_complete_row_and_multiplicity_exact": true,
+    "attributes_dropped_field": "source_attribute_id (column 0) only",
+    "attribute_values_all_other_fields_and_duplicate_counts_preserved": true,
+    "attribute_id_set_identical_positive_and_unique": true,
+    "attribute_value_digests_valid": true,
+    "non_context_full_attribute_rows_ordered_exact": true,
+    "generated_id_reference_safety": {
+      "passed": true,
+      "allowed_types": [
+        "CODE_SOURCE",
+        "CUI",
+        "SOURCE_CUI",
+        "SRC_ATOM_ID"
+      ],
+      "scope": "Complete typed endpoint inventories exclude generated attribute/relationship ID references."
+    },
+    "fresh_input_and_output_validation_passed": true,
+    "scratch_created": false,
+    "qa_adjustment_applied": false
+  },
+  "acceptance_review": {
+    "review_id": "acceptance-nci-2026-11e-20261209",
+    "review_content_sha256": "7c120627646757c4d6a05e70930443ad14c8368341601e6f89cf04fffcefbb4e",
+    "review_file_sha256": "9b2d4fa870a0cd89f0e2d7f9cae1edb3c0cff2174d6e2559c5c5bed8ea8ffeb2",
+    "raw_result_content_sha256": "736cd44c465f5dffcff89843279b4144af66a0408502dc527fb91b249a4f7502",
+    "raw_result_file_sha256": "6dfb27ddbc139570ec03d8802382b15ede9bce074890bf1a8db4eb7354ba3441",
+    "raw_acceptance_preserved": {
+      "status": "DIFFERENCES_REQUIRE_REVIEW",
+      "production_eligible": false,
+      "historical_correction_waivers_applied": false
+    },
+    "runtime_files_reverified": 169,
+    "native_links_reverified": 0,
+    "accepted_output_stage": "raw-inversion-src"
+  },
+  "stage_execution": [
+    {
+      "stage": "role-groups",
+      "exit_status": 0,
+      "seconds": 0.54,
+      "sampled_peak_process_group_resident_bytes": 3977216,
+      "minimum_available_memory_bytes": 29364101120,
+      "network": "disabled",
+      "namespace_user": "current",
+      "address_space_limit_bytes_per_child": 23622320128
+    },
+    {
+      "stage": "sort-role-groups",
+      "exit_status": 0,
+      "seconds": 0.02,
+      "sampled_peak_process_group_resident_bytes": 0,
+      "minimum_available_memory_bytes": 29364101120,
+      "network": "disabled",
+      "namespace_user": "current",
+      "address_space_limit_bytes_per_child": 23622320128
+    },
+    {
+      "stage": "repeated-role-groups",
+      "exit_status": 0,
+      "seconds": 0.02,
+      "sampled_peak_process_group_resident_bytes": 0,
+      "minimum_available_memory_bytes": 29363933184,
+      "network": "disabled",
+      "namespace_user": "current",
+      "address_space_limit_bytes_per_child": 23622320128
+    },
+    {
+      "stage": "create-tref",
+      "exit_status": 0,
+      "seconds": 6.9,
+      "sampled_peak_process_group_resident_bytes": 4915200,
+      "minimum_available_memory_bytes": 29363417088,
+      "network": "disabled",
+      "namespace_user": "current",
+      "address_space_limit_bytes_per_child": 23622320128
+    },
+    {
+      "stage": "deduplicate-tref",
+      "exit_status": 0,
+      "seconds": 9.32,
+      "sampled_peak_process_group_resident_bytes": 5525504,
+      "minimum_available_memory_bytes": 29363048448,
+      "network": "disabled",
+      "namespace_user": "current",
+      "address_space_limit_bytes_per_child": 23622320128
+    },
+    {
+      "stage": "core-inversion",
+      "exit_status": 0,
+      "seconds": 2313.03,
+      "sampled_peak_process_group_resident_bytes": 827822080,
+      "minimum_available_memory_bytes": 28482838528,
+      "network": "disabled",
+      "namespace_user": "current",
+      "address_space_limit_bytes_per_child": 23622320128
+    }
+  ],
+  "historical_FDA_QA_finding": {
+    "source_atom_id": "782607058",
+    "source_cui": "C1000",
+    "atom": "AMPHIREGULIN",
+    "native_term_type": "PT",
+    "prepared_token": "FDAPT",
+    "candidate_and_official_termgroup": "FDA_2026_11E/PT",
+    "complete_class_file_byte_exact": true,
+    "explanation": "Existing Git explicit PT assignment reproduces the archived final FDA/PT atom. No new QA adjustment or invented approval was needed. Historical editor identity is unconfirmed."
+  },
+  "unresolved_operational_decisions": [
+    {
+      "source": "CTCAE 6.0",
+      "tty": "PT",
+      "native_synonym_rows": 4111,
+      "finding": "Exact preserved November configuration has no CTCAE 6.0 source mapping.",
+      "disposition": "Historical behavior preserved for comparison. Inverter/source-owner representation decision remains required; equality does not approve omission or establish lost unique concepts."
+    }
+  ],
+  "retention": {
+    "current_candidate_copies": 1,
+    "candidate_logical_regular_file_bytes": 1511329552,
+    "compressed_reference_archive_bytes": 547174399,
+    "previous_candidate_existed": false,
+    "rollback_created": false,
+    "temporary_official_validation_view_removed": true,
+    "additional_full_source_archive_created": false,
+    "s3_upload_performed": false,
+    "bulk_cleanup_needed_for_this_run": false,
+    "disposition": "Keep one current November dev candidate and its frozen input/reference cache. No obsolete November rollback exists. Routine verbose controls follow the existing 30-day operator cleanup policy; compact result/configuration identities are kept in Git."
+  },
+  "postcheck": {
+    "passed": true,
+    "source": "NCI",
+    "version": "NCI_2026_11E",
+    "parent_result_file_sha256": "6dfb27ddbc139570ec03d8802382b15ede9bce074890bf1a8db4eb7354ba3441",
+    "server_review_file_sha256": "9b2d4fa870a0cd89f0e2d7f9cae1edb3c0cff2174d6e2559c5c5bed8ea8ffeb2",
+    "runtime_files_reverified": 169,
+    "native_inputs_and_code_reverified": true,
+    "free_disk_bytes": 38127951872,
+    "native_inversion_repeated": false,
+    "candidate_modified": false,
+    "production_changed": false
+  },
+  "verification_suites": {
+    "check_native_nci_equivalence.py": 58,
+    "check_nci_equivalence_acceptance.py": 40,
+    "check_nci_qa_acceptance.py": 25,
+    "check_shadow_reviews.py": 22,
+    "check_native_acceptance.py": 19,
+    "scope": "Confined fixtures and mutation/rejection tests; actual full November execution and review are recorded separately above."
+  },
+  "limits": [
+    "Official output existed before this test. This is a retrospective parallel conversion, not a predictive-blind shadow trial.",
+    "This verifies conversion from the preserved native and preparation inputs, not fresh regeneration of database-derived preparation state.",
+    "Structural validation and content equivalence do not establish complete terminology/domain correctness or resolve CTCAE 6.0 representation.",
+    "Archived legacy QA was inspected as evidence, not rerun or blanket-waived. Production QA/MRDOC, insertion and staff adoption retain separate gates."
+  ],
+  "raw_files_modified_by_review": false,
+  "production_changed": false,
+  "insertion_executed": false,
+  "production_eligible": false,
+  "result_content_sha256": "77906f7d657221009764bdfd668211a678a3cf05c0bd5d7d486e2f74772a8988"
+}
